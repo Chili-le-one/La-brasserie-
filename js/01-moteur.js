@@ -40,7 +40,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 let room=null,tool='farm',time=0;
 const W=()=>room?8:20,H=()=>room?10:28,grid=()=>room?room.g:s.map;
 /* un paysage par terrain : 0 départ, 1 plaine à l'est, 2 houblonnière au sud, 3 étang */
-const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<28&&(s.own||[0]).includes(zoneDe(x,y));
+const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<28&&(s.own||[0]).includes(zoneDe(x,y))&&terre(x,y);
 const lisse=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const RIV=[v=>7.5-lisse((v-4)/2)+lisse((v-8)/2),v=>2.5+2*lisse((v-6)/2)],RIVH=u=>5.5+lisse((u-4)/2);
 function river(x,y){if(x<0||y<0||x>=20||y>=28)return false;const z=zoneDe(x,y),X=x%10,Y=y%14;
