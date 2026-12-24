@@ -1,0 +1,1 @@
+window.pret=1; /* la boucle attend que tout le jeu soit chargé */

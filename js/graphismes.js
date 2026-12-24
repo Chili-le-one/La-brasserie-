@@ -1,0 +1,12 @@
+/* ===== Images personnalisables : déposer un fichier portant ce nom dans le dossier images ===== */
+const BAT={farm:'champ',hop:'houblon',pump:'moulin',yeast:'levure',house:'malterie',brew:'brasserie',torr:'torrefaction',brewA:'ambree',stable:'ecurie',entrepot:'entrepot',taverne:'taverne'};
+const IMG={};
+for(const n of[...Object.values(BAT),'porteur','brouette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+'.png'}
+/* bâtiment : image de 2 cases de large sur 2,2 de haut, centre de la case à 1,4 case du haut */
+const poser=(n,x,y)=>{if(!IMG[n])return false;g.drawImage(IMG[n],x-S,y-S*1.4,S*2,S*2.2);return true};
+const bati1=building;building=function(c,x,y){if(!room&&poser(BAT[c.t],x,y))return;return bati1(c,x,y)};
+const depot1=depot;depot=function(){if(!poser('entrepot',ox+4*S,oy+7*S))depot1()};
+/* porteur : deux images de marche côte à côte, chacune de 16 x 24 pixels, tournée vers la droite */
+const marche=walker;walker=function(k,X,Y,d,m,f){if(!IMG.porteur)return marche(k,X,Y,d,m,f);og.save();og.translate(X,Y);if(d===2)og.scale(-1,1);
+ og.drawImage(IMG.porteur,(f||0)*16,0,16,24,-8,-12,16,24);if(m){if(IMG.brouette)og.drawImage(IMG.brouette,4,0);else sprite(BARROW,4,0)}og.restore();
+ if(k){const v=g;g=og;og.setTransform(1,0,0,1,0,0);art(ICON[k],X,Y-15,10);g=v}};
