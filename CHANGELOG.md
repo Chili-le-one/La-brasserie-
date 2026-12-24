@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.11.0
+- Une seule rivière, du nord au sud-est
+- Île à la côte irrégulière, champs de départ déplacés vers l’intérieur
+- Correction : les parcelles achetées et la route de la taverne ne sont plus effacées à la réouverture
+
 ## 0.10.0
 - La carte devient une île : mer, côte irrégulière, parcelles quadrillées
 - On choisit la parcelle à acheter en la touchant
