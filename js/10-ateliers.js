@@ -65,7 +65,7 @@ stream=function(){const st=1/g.getTransform().a,NZ=(s.z>2?4:s.z>1||s.tav?2:1);
   g.restore()}};
 /* terrains non achetés */
 const draw5=draw;draw=function(){draw5();if(room||cw<20||ch<20)return;
- for(let z=s.z;z<(W()/10)*(H()/14);z++){const x=ox+(z%2)*10*S,y=oy+Math.floor(z/2)*14*S;const vu=z===1&&s.tav;box(x,y,10*S,14*S,vu?'#2a1c0e66':'#2a1c0e');if(vu)continue;g.fillStyle='#c08a4c';g.font=`700 ${S*2}px SK,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',x+5*S,y+7*S)}};
+ for(let z=0;z<4;z++)if(!(s.own||[0]).includes(z))box(ox+(z%2)*10*S,oy+Math.floor(z/2)*14*S,10*S,14*S,'#2a1c0e66')};
 if(s.lay!==2){for(const k of Object.keys(s.map)){const[x,y]=xy(k);if(x>9||y>13)delete s.map[k]}s.cr=[];s.lay=2}
 const PRIX=[1200,3000,6000],NOMS=['plaine à orge','houblonnière','étang'];
 const bar=document.createElement('div');bar.id='zones';bar.innerHTML='<span></span><button></button>';$('help').before(bar);

@@ -20,7 +20,7 @@ river=function(x,y){if(x<0||y<0||x>=20||y>=28)return false;const z=zoneDe(x,y);i
  return G.lacs.some(([cx,cy,rx,ry])=>((X+.5-cx)/rx)**2+((Y+.5-cy)/ry)**2<1)};
 pont=function(x,y){if(!river(x,y))return null;const z=zoneDe(x,y);if(!z)return pont0(x,y);const G=GEO[z];if(G.type==='lac')return null;
  const u=G.type==='v'?y%14:x%10;return Math.abs(G.f(u+.02)-G.f(u+.98))<.01?(G.type==='v'?'h':'v'):null};
-stream=function(){const st=1/g.getTransform().a,NZ=s.z>2?4:s.z>1||s.tav?2:1;
+stream=function(){const st=1/g.getTransform().a,NZ=4;
  for(let z=0;z<NZ;z++){const x0=ox+(z%2)*10*S,y0=oy+Math.floor(z/2)*14*S,G=z?GEO[z]:{type:'v',f:RIV[0]};g.save();g.beginPath();g.rect(x0,y0,10*S,14*S);g.clip();
   for(const[hw,col]of[[.73,'#ebcf94'],[.56,'#3f9fd4'],[.35,'#3790c8']]){
    if(G.type==='v')for(let p=0;p<14*S;p+=st)box(x0+(G.f(p/S)-hw)*S,y0+p,2*hw*S,st,col);
