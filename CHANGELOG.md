@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.10.0
+- La carte devient une île : mer, côte irrégulière, parcelles quadrillées
+- On choisit la parcelle à acheter en la touchant
+
 ## 0.9.0
 - Jeu découpé en fichiers, rangés dans les dossiers css, js et images
 - Images remplaçables pour les bâtiments, le porteur et la brouette
