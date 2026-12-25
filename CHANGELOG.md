@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.12.0
+- Montagnes sur les terrains à acheter : on ne peut rien y construire
+
 ## 0.11.0
 - Une seule rivière, du nord au sud-est
 - Île à la côte irrégulière, champs de départ déplacés vers l’intérieur
