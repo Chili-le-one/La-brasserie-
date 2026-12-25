@@ -8,7 +8,16 @@ function rivage(X,Y){const u=(X-10)/10,v=(Y-14)/14,t=Math.atan2(v,u);
  return Math.pow(Math.abs(u)**2.3+Math.abs(v)**2.3,1/2.3)/(.98+.09*Math.sin(3*t+G3[0])+.06*Math.sin(5*t+G3[1])+.035*Math.sin(11*t+G3[2]))}
 /* les cases déjà utilisées restent toujours sur la terre ferme */
 const garde=(x,y)=>!!s.map[x+','+y]||field(x,y)||hops(x,y)||isHub(x,y)||x===18&&y===10;
-function terre(x,y){return garde(x,y)||rivage(x+.5,y+.5)<.96}
+/* montagnes : un massif par terrain à acheter, placé d'après la graine */
+const MASSIFS=[1,2,3].map(z=>{const h=n=>((s.graine%(n+z*31))%100)/100;
+ return[(z%2)*10+2+h(211)*6,Math.floor(z/2)*14+(z===1?3+h(307)*3:4+h(307)*7),1.4+h(401)*.9,1.3+h(503)*.8]});
+const montagne=(x,y)=>x>=0&&y>=0&&x<20&&y<28&&(x>9||y>13)&&!(x>9&&y>=8&&y<=12)&&!garde(x,y)&&!river(x,y)&&rivage(x+.5,y+.5)<.96&&
+ MASSIFS.some(([cx,cy,rx,ry])=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<1);
+function terre(x,y){return garde(x,y)||rivage(x+.5,y+.5)<.96&&!montagne(x,y)}
+function peindreMontagnes(n){for(let y=0;y<28;y++)for(let x=0;x<20;x++)if(montagne(x,y)){const X=ox+x*S,Y=oy+y*S,u=S/8;
+ box(X,Y,S+.5,S+.5,'#8d8a80');
+ for(let i=0;i<6;i++)box(X+(1+i*.5)*u,Y+(6-i)*u,(6-i)*u,u+.5,i>3?'#eef2f4':i%2?'#76716a':'#66615b');
+ box(X+u,Y+7*u,6*u,u*.6,'#54504c');if(n)box(X,Y,S+.5,S+.5,`rgba(14,20,62,${.45*n})`)}}
 /* une seule rivière, du nord au sud-est */
 const cours=v=>v<14?RIV[0](v):7.5+7*lisse((v-15)/11)+Math.sin((v-14)/2)*.9*lisse((v-14)/3);
 river=function(x,y){return x>=0&&y>=0&&x<20&&y<28&&x===Math.floor(cours(y+.5))};
@@ -33,10 +42,11 @@ const draw9=draw;draw=function(){draw9();if(room||cw<20||ch<20)return;
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cote,0,0);g.restore();
  for(let t=0;t<28;t++)if(terre(10,t)&&!river(9,t))box(ox+10*S-1,oy+t*S+S*.2,2,S*.6,'#fff6dcaa');
  for(let t=0;t<20;t++)if(terre(t,14)&&!river(t,14))box(ox+t*S+S*.2,oy+14*S-1,S*.6,2,'#fff6dcaa');
- const n=nuit();if(n){const w=W()*S,h=H()*S,c=`rgba(14,20,62,${.45*n})`;box(0,0,cw,oy,c);box(0,oy+h,cw,ch-oy-h,c);box(0,oy,ox,h,c);box(ox+w,oy,cw-ox-w,h,c)}};
+ const n=nuit();peindreMontagnes(n);if(n){const w=W()*S,h=H()*S,c=`rgba(14,20,62,${.45*n})`;box(0,0,cw,oy,c);box(0,oy+h,cw,ch-oy-h,c);box(0,oy,ox,h,c);box(ox+w,oy,cw-ox-w,h,c)}};
 /* achat : toucher une parcelle voisine, puis la retoucher */
 let visee=-1,quand=0;const nomZone=z=>NOMS[z-1];
 const tapI=tap;tap=function(x,y){if(!room&&x>=0&&y>=0&&x<20&&y<28){const z=zoneDe(x,y);
+  if(s.own.includes(z)&&montagne(x,y))return say('Montagne : on ne peut rien construire ici.');
   if(!s.own.includes(z)){const prix=PRIX[s.own.length-1];
    if(!s.own.some(o=>(o^z)===1||(o^z)===2))return say(`Parcelle « ${nomZone(z)} » : achète d’abord une parcelle voisine.`);
    if(visee!==z||Date.now()-quand>4000){visee=z;quand=Date.now();return say(`Parcelle « ${nomZone(z)} » : ${prix} pièces. Retouche-la pour l’acheter.`)}
