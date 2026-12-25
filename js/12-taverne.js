@@ -1,7 +1,7 @@
 
 /* ===== Tutoriel, puis pont, chemin et taverne ===== */
 const ROUTE=['5,7','5,8','5,9'];for(let x=5;x<=17;x++)ROUTE.push(x+',10');
-const AIDE=['Commande 1 : pose un champ, un moulin et une malterie, équipe-la, puis trace des chemins jusqu’à l’entrepôt.',
+const AIDE=['Commande 1 : sème de l’orge (menu Bâtiments), pose dessus un bâtiment Champ, puis un moulin et une malterie, équipe-la, puis trace des chemins jusqu’à l’entrepôt.',
 'Commande 2 : avec 2 points, débloque « Brassage » dans Technos.',
 'Commande 3 : débloque « Brassage », puis place houblon, levure et brasserie pour faire de la blonde.'];
 function reveler(){let rendu=0;const vire=k=>{const c=s.map[k];if(c&&c.t!=='belt'){rendu+=COST[c.t]||0;delete s.map[k]}};

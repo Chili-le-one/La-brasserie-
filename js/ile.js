@@ -13,9 +13,13 @@ const garde=(x,y)=>!!s.map[x+','+y]||field(x,y)||hops(x,y)||isHub(x,y)||x===18&&
 /* montagnes : un massif par terrain à acheter, placé d'après la graine */
 const MASSIFS=[1,2,3,4,5].map(z=>{const h=n=>((s.graine%(n+z*31))%100)/100;
  return[(z%2)*10+2+h(211)*6,Math.floor(z/2)*14+(z===1?3+h(307)*3:4+h(307)*7),1.4+h(401)*.9,1.3+h(503)*.8]});
-const montagne=(x,y)=>x>=0&&y>=0&&x<20&&y<42&&(x>9||y>13)&&!(x>9&&y>=8&&y<=12)&&!garde(x,y)&&!river(x,y)&&rivage(x+.5,y+.5)<.96&&
- MASSIFS.some(([cx,cy,rx,ry])=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<1);
-function terre(x,y){return garde(x,y)||rivage(x+.5,y+.5)<.96&&!montagne(x,y)}
+function montagne(x,y){const k=x+','+y;if(x<0||y<0||x>=20||y>=42||garde(x,y)||river(x,y)||SANS?.has(k))return false;
+ if(ROCS?.has(k))return true;
+ return(x>9||y>13)&&!(x>9&&y>=8&&y<=12)&&rivage(x+.5,y+.5)<.96&&MASSIFS.some(([cx,cy,rx,ry])=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<1)}
+/* chaque terrain garde entre 90 et 115 cases constructibles : on ajoute de la côte, des rochers ou de la mer */
+const PLUS=new Set(),MOINS=new Set(),ROCS=new Set(),SANS=new Set();
+const sol=(x,y)=>{const k=x+','+y;return!MOINS.has(k)&&(PLUS.has(k)||rivage(x+.5,y+.5)<.96)};
+function terre(x,y){return garde(x,y)||sol(x,y)&&!montagne(x,y)}
 /* un massif : sol caillouteux aux bords irréguliers, puis des pics qui se chevauchent, du fond vers l'avant */
 function peindreMontagnes(n){const u=Math.max(1,Math.round(S/12)),nuitC=`rgba(14,20,62,${.45*n})`,cases=[];
  for(let y=0;y<42;y++)for(let x=0;x<20;x++)if(montagne(x,y))cases.push([x,y]);
@@ -33,10 +37,17 @@ function peindreMontagnes(n){const u=Math.max(1,Math.round(S/12)),nuitC=`rgba(14
 const cours=v=>v<14?RIV[0](v):7.5+7*lisse((v-15)/11)+Math.sin((v-14)/2)*.9*lisse((v-14)/3);
 river=function(x,y){return x>=0&&y>=0&&x<20&&y<42&&x===Math.floor(cours(y+.5))};
 pont=function(x,y){return river(x,y)&&!river(x-1,y)&&!river(x+1,y)?'h':null};
+for(let z=0;z<6;z++){const C=[];for(let y=0;y<14;y++)for(let x=0;x<10;x++){const X=x+(z%2)*10,Y=y+Math.floor(z/2)*14;if(!river(X,Y))C.push([X,Y,X+','+Y,rivage(X+.5,Y+.5)])}
+ const utile=()=>C.filter(([x,y])=>sol(x,y)&&!montagne(x,y));C.sort((p,q)=>p[3]-q[3]);
+ for(const[x,y,k]of C){if(utile().length>=90)break;if(montagne(x,y))SANS.add(k);if(!sol(x,y))PLUS.add(k)}
+ let trop=utile().length-115;if(trop<=0)continue;
+ if(z){const M=MASSIFS[z-1],d=([x,y])=>Math.hypot(x-M[0],y-M[1]);
+  for(const[x,y,k]of utile().filter(([x,y])=>!(x>9&&y>=8&&y<=12)).sort((p,q)=>d(p)-d(q))){if(!trop)break;if(!garde(x,y)){ROCS.add(k);trop--}}}
+ else for(const[x,y,k]of utile().reverse()){if(!trop)break;if(!garde(x,y)){MOINS.add(k);trop--}}}
 stream=function(){const st=1/g.getTransform().a;
  for(const[hw,col]of[[.73,'#ebcf94'],[.56,'#3f9fd4'],[.35,'#3790c8']])for(let p=0;p<42*S;p+=st)box(ox+(cours(p/S)-hw)*S,oy+p,2*hw*S,st+.5,col);
  for(let j=0;j<54;j++){const t=(j*.8+time*.16)%42;box(ox+(cours(t)+(rn(j,1,2)-.5)*.5-.2)*S,oy+t*S,S*.35,S*.055,j%3?'#a9e0f2':'#6fc0e6')}};
-CHAMPS[0]=[[2,3,3,3],[2,9,3,3]];NOMS.splice(0,3,'plaine de l’est','rive du centre','méandre','lande du sud','estuaire');
+NOMS.splice(0,3,'plaine de l’est','rive du centre','méandre','lande du sud','estuaire');
 /* reprise d'une ancienne partie : route de la taverne et constructions à leur place */
 if(s.tav){let av=null;for(const k of ROUTE){const c=s.map[k]?.t==='belt'?s.map[k]:(s.map[k]=make('belt',0));c.fix=1;
  if(av){const[x,y]=xy(av),[X,Y]=xy(k),d=X>x?0:Y>y?1:2;link(s.map[av],d);link(c,(d+2)%4)}av=k}}
@@ -46,8 +57,9 @@ coudre();save();
 const cote=document.createElement('canvas');let cleCote='';
 function peindreCote(){cote.width=cv.width;cote.height=cv.height;const c=cote.getContext('2d');c.setTransform(g.getTransform());const p=Math.max(3,S/3);
  for(let y=oy%p-p;y<ch;y+=p)for(let x=ox%p-p;x<cw;x+=p){const X=(x+p/2-ox)/S,Y=(y+p/2-oy)/S,dans=X>0&&X<20&&Y>0&&Y<42,r=rivage(X,Y);
-  if(dans&&(r<.96||garde(Math.floor(X),Math.floor(Y))))continue;const i=Math.round(X*3),j=Math.round(Y*3);
-  c.fillStyle=!dans&&r<.96?'#76ad43':r<1.02?'#ebcf94':r<1.07?'#8fd0ea':rn(i>>1,j,5)>.94?'#58b4de':'#2f86b8';c.fillRect(x,y,p+.6,p+.6)}}
+  const cx=Math.floor(X),cy=Math.floor(Y);if(dans&&(sol(cx,cy)||garde(cx,cy)))continue;
+  const mer=dans&&MOINS.has(cx+','+cy)?Math.max(r,.98):r;const i=Math.round(X*3),j=Math.round(Y*3);
+  c.fillStyle=!dans&&r<.96?'#76ad43':mer<1.02?'#ebcf94':mer<1.07?'#8fd0ea':rn(i>>1,j,5)>.94?'#58b4de':'#2f86b8';c.fillRect(x,y,p+.6,p+.6)}}
 const draw9=draw;draw=function(){draw9();if(room||cw<20||ch<20)return;
  const cle=[cw,ch,S,ox,oy,cv.width,Object.keys(s.map).length].join();if(cle!==cleCote){cleCote=cle;peindreCote()}
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cote,0,0);g.restore();

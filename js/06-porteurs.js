@@ -67,9 +67,9 @@ function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.lengt
   if(w.job&&!w.path.length)arrive(w)}}
 const step0=step;
 step=function(G,h,dt){if(h)return step0(G,h,dt);
- for(const c of Object.values(G)){
+ for(const[k,c]of Object.entries(G)){
   if(WS[c.t])step0(c.g,c,dt);
-  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1}}}
+  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1}}}
  porters(dt)};
 function drawPorters(){const L=LV[s.tl];
  s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,w.path.length?Math.floor(w.anim/1.6)%2:0)})}

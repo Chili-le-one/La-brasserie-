@@ -31,7 +31,7 @@ const WS={house:{in:['orge','eau'],rows:[2,7],out:'malt',tools:['belt','soak','g
 const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
 let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{map:{},malt:0};s.beer=s.beer||0;
-s.coins??=250;s.step??=0;s.done??=0;
+s.coins??=300;s.step??=0;s.done??=0;
 const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux d’ambrée',malt:'sacs de malt',biere:'tonneaux de bière'};
 function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere',10]];return base[i]||(s.amb&&i%3==2?['ambree',i+2]:i%2?['biere',8+i*2]:['malt',10+i*4])}
 function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
@@ -48,7 +48,8 @@ function river(x,y){if(x<0||y<0||x>=20||y>=28)return false;const z=zoneDe(x,y),X
  if(z===2){const r=Math.floor(RIVH(X+.5));return Y===r||X===7&&Y<r}
  return X===4&&Y<4||((X-4.5)/2.8)**2+((Y-6.5)/3.3)**2<1}
 const CHAMPS=[[[0,0,3,4],[0,10,3,4]],[[5,0,5,6],null],[[0,0,4,3],[0,9,7,5]],[[0,11,3,3],[7,0,3,4]]];
-const dans=(i,x,y)=>{if(x<0||y<0||x>=20||y>=28)return false;if(zoneDe(x,y))return s.plant?.[x+','+y]===(i?'h':'o');const e=CHAMPS[0][i],X=x%10,Y=y%14;return!!e&&(Array.isArray(e[0])?e:e.length?[e]:[]).some(r=>X>=r[0]&&X<r[0]+r[2]&&Y>=r[1]&&Y<r[1]+r[3])};
+/* un champ est toujours semé par le joueur */
+const dans=(i,x,y)=>s.plant?.[x+','+y]===(i?'h':'o');
 const field=(x,y)=>dans(0,x,y),hops=(x,y)=>dans(1,x,y),inView=()=>true;let view=0;
 /* sens du pont possible sur une case d'eau : 'h' traverse une rivière verticale, 'v' une horizontale */
 function pont(x,y){if(!river(x,y))return null;const z=zoneDe(x,y),X=x%10,Y=y%14,droit=f=>a=>Math.abs(f(a+.02)-f(a+.98))<.01;
