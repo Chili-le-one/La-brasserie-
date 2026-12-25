@@ -2,6 +2,15 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.13.0
+- Île agrandie : six terrains au lieu de quatre (se déplacer à deux doigts)
+
+## 0.12.2
+- Montagnes redessinées en massifs
+
+## 0.12.1
+- Correction : les mises à jour arrivent sans attendre sur le téléphone
+
 ## 0.12.0
 - Montagnes sur les terrains à acheter : on ne peut rien y construire
 
