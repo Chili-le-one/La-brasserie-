@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.14.0
+- Plus de champs imposés : orge et houblon se sèment sur la terre ferme
+- Champs regroupés plus productifs (2×2 : +25 %, 3×3 : +50 %)
+- Chaque terrain offre 90 à 115 cases constructibles
+
 ## 0.13.0
 - Île agrandie : six terrains au lieu de quatre (se déplacer à deux doigts)
 
