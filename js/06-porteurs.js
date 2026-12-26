@@ -28,34 +28,49 @@ function plan(w){const L=transport(w),others=s.cr.filter(o=>o!==w&&o.job),src=[]
   if(c.t!=='belt'&&free>0)src.push({k,item:WS[c.t]?WS[c.t].out:T[c.t].out})}
  for(const[k,c]of Object.entries(s.map))if(WS[c.t])for(const item of WS[c.t].in){
   const fill=c.buf[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<12)dst.push({k,item,fill})}
- const[voulu,nb]=order(),reste=s.tav&&access('taverne').size?nb-s.done-others.filter(o=>o.job.dst==='taverne').reduce((t,o)=>t+(o.carry?o.carry.qty:L.cap),0):0;
+ const relais=Object.entries(s.map).filter(([,c])=>c.t==='relais');
+ for(const[k,c]of relais)(c.lots??=[]).forEach(l=>{if(l.de!==s.cr.indexOf(w)&&!others.some(o=>o.job.lot===l))src.push({k:w.carry?null:k,item:l.item,lot:l})});
+ if(w.carry)src.splice(1);
+ const enStock=relais.flatMap(([,c])=>c.lots),[voulu,nb]=order(),reste=s.tav&&access('taverne').size?nb-s.done-enStock.filter(l=>l.dst==='taverne'&&!others.some(o=>o.job.lot===l)).reduce((t,l)=>t+l.qty,0)-others.filter(o=>o.job.dst==='taverne').reduce((t,o)=>t+(o.carry?o.carry.qty:L.cap),0):0;
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
  for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&!c.adulte){ecurie(c);for(const item of['orge','eau']){
   const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<8)dst.push({k,item,fill})}}
  for(const item of['malt','biere','ambree'])if(!(reste>0&&item===voulu))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
+ /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
+ const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
  let best=null;
  for(const a of src){const p1=a.k?route(here(w),access(a.k)):[];if(!p1)continue;const at=p1.at(-1)||here(w);
-  for(const b of dst){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
-   const score=p1.length+p2.length+b.fill*4+rang(b)*1000;if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2}}}
- if(!best)return;w.job={src:best.src,dst:best.dst,item:best.item};w.path=w.carry?best.p2:best.p1}
+  for(const b of a.lot?[{k:a.lot.dst,item:a.lot.item,fill:0}].filter(b=>w.tav?b.k==='taverne':!s.nt||b.k!=='taverne'):cibles){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
+   const score=p1.length+p2.length+b.fill*4+rang(b)*1000;if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2,at,lot:a.lot}}}
+ if(!best)return;w.job={src:best.src,dst:best.dst,item:best.item,lot:best.lot};
+ /* long trajet : on dépose à un relais situé en chemin, un autre porteur finira */
+ if(!best.lot&&best.p2.length>6&&(!w.tav||s.nt>1)){let court=best.p2.length+4;for(const[k,c]of relais){if(c.lots.reduce((t,l)=>t+l.qty,0)>=24)continue;
+   const q1=route(best.at,access(k));if(!q1||q1.length>=best.p2.length)continue;const q2=route(q1.at(-1)||best.at,access(best.dst));
+   if(q2&&q2.length<best.p2.length&&q1.length+q2.length<=court){court=q1.length+q2.length;w.job.via=k;if(w.carry)best.p2=q1}}}
+ w.path=w.carry?best.p2:best.p1}
 /* priorité : 0 livrer la commande, 1 alimenter les ateliers qui la préparent, 2 le reste */
 function rang(b){const[voulu]=order();if(b.item===voulu&&b.k===(s.tav?'taverne':'depot'))return 0;
  const utiles=new Set([voulu]);for(let i=0;i<3;i++)for(const r of Object.values(WS))if(utiles.has(r.out))r.in.forEach(x=>utiles.add(x));
  const c=s.map[b.k];return c&&WS[c.t]&&utiles.has(WS[c.t].out)?1:2}
-function arrive(w){const j=w.job,L=transport(w),goal=w.carry?j.dst:j.src;
+function arrive(w){const j=w.job,L=transport(w),goal=w.carry?j.via||j.dst:j.src;
  if(!access(goal).has(here(w))){w.job=null;return}
- if(!w.carry){const c=s.map[j.src],qty=Math.min(L.cap,have(c));if(!qty){w.job=null;return}
-  if(WS[c.t])c.stock-=qty;else c.n-=qty;w.carry={item:j.item,qty};
-  const p=route(here(w),access(j.dst));if(p)w.path=p;else w.job=null}
- else{const c=s.map[j.dst];let n=0;
-  if(j.dst==='taverne')for(;n<w.carry.qty;n++){const bon=order()[0]===j.item;s.coins+=bon?Math.round({malt:3,biere:16,ambree:35}[j.item]*(a('marchand')?1.25:1)):{malt:1,biere:4,ambree:8}[j.item];if(bon)livrer(j.item)}
+ if(!w.carry){const c=s.map[j.src];let qty;
+  if(j.lot){const i=c?.lots?.indexOf(j.lot)??-1;if(i<0){w.job=null;return}qty=Math.min(L.cap,j.lot.qty);j.lot.qty-=qty;if(j.lot.qty<=0)c.lots.splice(i,1);j.lot=null}
+  else{qty=Math.min(L.cap,have(c));if(!qty){w.job=null;return}if(WS[c.t])c.stock-=qty;else c.n-=qty}
+  w.carry={item:j.item,qty};if(j.via&&!s.map[j.via])j.via=null;
+  const p=route(here(w),access(j.via||j.dst));if(p)w.path=p;else w.job=null}
+ else{const c=s.map[j.via||j.dst];let n=0;
+  if(j.via){if(c?.t==='relais'){(c.lots??=[]).push({item:j.item,qty:w.carry.qty,dst:j.dst,de:s.cr.indexOf(w)});n=w.carry.qty}}
+  else if(j.dst==='taverne')for(;n<w.carry.qty;n++){const bon=order()[0]===j.item;s.coins+=bon?Math.round({malt:3,biere:16,ambree:35}[j.item]*(a('marchand')?1.25:1)):{malt:1,biere:4,ambree:8}[j.item];if(bon)livrer(j.item)}
   else if(j.dst==='depot')for(;n<w.carry.qty;n++)push(s.map,null,3,6,NaN,j.item);
   else if(c&&c.t==='stable'){ecurie(c);n=Math.min(w.carry.qty,8-c.r[j.item]);c.r[j.item]+=n}
   else if(c&&WS[c.t]){n=Math.min(w.carry.qty,12-c.buf[j.item]);c.buf[j.item]+=n}
   w.carry.qty-=n;if(w.carry.qty<=0)w.carry=null;w.job=null;hud()}}
 function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.length)return;
  atteler(start);
- while(s.cr.filter(w=>!w.cheval).length<L.nb){const[x,y]=xy(start[s.cr.length%start.length]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0})}
+ s.nt??=0;
+ while(s.cr.filter(w=>w.tav).length<s.nt){const[x,y]=xy(start[0]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0,tav:1})}
+ while(s.cr.filter(w=>!w.cheval&&!w.tav).length<L.nb){const[x,y]=xy(start[s.cr.length%start.length]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0})}
  for(const w of s.cr){
   if(!path(here(w))){const[x,y]=xy(start[0]);w.x=x+.5;w.y=y+.5;w.path=[];w.job=null}
   if(!w.job){if((w.repos-=dt)>0)continue;plan(w);if(!w.job){w.repos=.4;continue}}
@@ -72,7 +87,8 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
   else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1}}}
  porters(dt)};
 function drawPorters(){const L=LV[s.tl];
- s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,w.path.length?Math.floor(w.anim/1.6)%2:0)})}
+ s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;if(w.tav){PAL.t='#6a2f7a';PAL.T='#a45ab5'}else{PAL.t='#3f6f9e';PAL.T='#5d93c4'}
+  cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,w.path.length?Math.floor(w.anim/1.6)%2:0)})}
 const link=(c,i)=>c.l=(c.l||0)|1<<i;
 for(const[k,c]of Object.entries(s.map))if(c.t==='belt'&&c.l==null){const[x,y]=xy(k),o=s.map[(x+D[c.d][0])+','+(y+D[c.d][1])];if(o?.t==='belt'){link(c,c.d);link(o,(c.d+2)%4)}}
 const PAL={o:'#2a170c',h:'#d9a441',H:'#f2c96a',s:'#f0c092',e:'#2a170c',t:'#3f6f9e',T:'#5d93c4',b:'#7a4a28',p:'#5b4636',w:'#8a5a2e',W:'#c08a4c',g:'#8d8d88'};
