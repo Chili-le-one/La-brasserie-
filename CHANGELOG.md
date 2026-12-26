@@ -2,6 +2,13 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.23.0
+- Pont cassé dès le début : le réparer débloque la taverne ; un seul pont par terrain
+- Chevaux un par un, gardés au pré ; clôture sur le contour seulement
+- Ateliers de 6×6, machines payantes, stock maximal augmenté par les étages
+- Porteurs de taverne : de l’entrepôt à la taverne, avec leurs améliorations
+- Entrepôt plus grand
+
 ## 0.22.0
 - Ateliers plus étroits, avec 2e et 3e étages à acheter
 - Pont cassé à réparer : seul passage de la rivière au sud du départ
