@@ -60,13 +60,14 @@ function peindreCote(){cote.width=cv.width;cote.height=cv.height;const c=cote.ge
  for(let y=oy%p-p;y<ch;y+=p)for(let x=ox%p-p;x<cw;x+=p){const X=(x+p/2-ox)/S,Y=(y+p/2-oy)/S,dans=X>0&&X<20&&Y>0&&Y<42,r=rivage(X,Y);
   const cx=Math.floor(X),cy=Math.floor(Y);if(dans&&(sol(cx,cy)||garde(cx,cy)))continue;
   const mer=dans&&MOINS.has(cx+','+cy)?Math.max(r,.98):r;const i=Math.round(X*3),j=Math.round(Y*3);
-  c.fillStyle=!dans&&r<.96?'#76ad43':mer<1.02?'#ebcf94':mer<1.07?'#8fd0ea':rn(i>>1,j,5)>.94?'#58b4de':'#2f86b8';c.fillRect(x,y,p+.6,p+.6)}}
+  c.fillStyle=!dans&&r<.96?'#76ad43':mer<1.02?'#ebcf94':mer<1.07?'#8fd0ea':rn(i>>1,j,5)>.94?'#58b4de':'#2f86b8';c.fillRect(x,y,p+.6,p+.6)}
+ const nn=Math.round(nuit()*10)/10;if(nn){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(14,20,62,${.45*nn})`;c.fillRect(0,0,cote.width,cote.height);c.restore()}}
 const draw9=draw;draw=function(){draw9();if(room||cw<20||ch<20)return;
- const cle=[cw,ch,S,ox,oy,cv.width,Object.keys(s.map).length].join();if(cle!==cleCote){cleCote=cle;peindreCote()}
+ const cle=[cw,ch,S,ox,oy,cv.width,Object.keys(s.map).length,Math.round(nuit()*10)].join();if(cle!==cleCote){cleCote=cle;peindreCote()}
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cote,0,0);g.restore();
  for(let t=0;t<42;t++)if(terre(10,t)&&!river(9,t))box(ox+10*S-1,oy+t*S+S*.2,2,S*.6,'#fff6dcaa');
  for(const l of[14,28])for(let t=0;t<20;t++)if(terre(t,l)&&!river(t,l))box(ox+t*S+S*.2,oy+l*S-1,S*.6,2,'#fff6dcaa');
- const n=nuit();peindreMontagnes(n);if(n){const w=W()*S,h=H()*S,c=`rgba(14,20,62,${.45*n})`;box(0,0,cw,oy,c);box(0,oy+h,cw,ch-oy-h,c);box(0,oy,ox,h,c);box(ox+w,oy,cw-ox-w,h,c)}};
+ const n=nuit();peindreMontagnes(n)};
 /* achat : toucher une parcelle voisine, puis la retoucher */
 let visee=-1,quand=0;const nomZone=z=>NOMS[z-1];
 const tapI=tap;tap=function(x,y){if(!room&&x>=0&&y>=0&&x<20&&y<42){const z=zoneDe(x,y);

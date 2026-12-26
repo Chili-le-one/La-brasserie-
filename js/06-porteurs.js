@@ -38,8 +38,8 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  if(w.carry)src.splice(1);
  const enStock=relais.flatMap(([,c])=>c.lots),[voulu,nb]=order(),reste=s.tav&&access('taverne').size?nb-s.done-enStock.filter(l=>l.dst==='taverne'&&!others.some(o=>o.job.lot===l)).reduce((t,l)=>t+l.qty,0)-others.filter(o=>o.job.dst==='taverne').reduce((t,o)=>t+(o.carry?o.carry.qty:L.cap),0):0;
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
- for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&!c.adulte&&!c.pause){ecurie(c);for(const item of['orge','eau']){
-  const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<8)dst.push({k,item,fill})}}
+ for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&c.besoin>0&&!c.pause){ecurie(c);for(const item of['orge','eau']){
+  const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<c.besoin)dst.push({k,item,fill})}}
  for(const item of['malt','biere','ambree'])if(!(reste>0&&item===voulu))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
  const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
@@ -73,7 +73,7 @@ function arrive(w){const j=w.job,L=transport(w),goal=w.carry?j.via||j.dst:j.src;
   else if(j.dst==='taverne')for(;n<w.carry.qty;n++){const bon=order()[0]===j.item;s.coins+=bon?Math.round({malt:3,biere:16,ambree:35}[j.item]*(a('marchand')?1.25:1)):{malt:1,biere:4,ambree:8}[j.item];if(bon)livrer(j.item)}
   else if(j.dst==='depot')for(;n<w.carry.qty;n++)push(s.map,null,3,6,NaN,j.item);
   else if(c&&c.t==='stable'){ecurie(c);n=Math.min(w.carry.qty,8-c.r[j.item]);c.r[j.item]+=n}
-  else if(c&&WS[c.t]){n=Math.min(w.carry.qty,12-c.buf[j.item]);c.buf[j.item]+=n}
+  else if(c&&WS[c.t]){n=Math.min(w.carry.qty,12-c.buf[j.item]);c.buf[j.item]+=n;compter('c',j.item,n)}
   w.carry.qty-=n;if(w.carry.qty<=0)w.carry=null;w.job=null;hud()}}
 function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.length)return;
  atteler(start);
@@ -94,7 +94,7 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
  for(const[k,c]of Object.entries(G)){
   if(c.pause)continue;
   if(WS[c.t])step0(c.g,c,dt);
-  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1}}}
+  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1;compter('p',T[c.t].out)}}}
  porters(dt)};
 const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];

@@ -21,7 +21,7 @@ brewA:{n:'Ambrée',i:'🍻',c:'#c2551f',help:'Brasserie ambrée : malt ambré, e
 roast:{n:'Torréfacteur',i:'🔥',c:'#8a4a2a',t:2.5,in:['malt'],out:'ambre',help:'Malt → malt ambré.'},
 millA:{n:'Concasseur',i:'⚙️',c:'#7b7468',t:1.2,in:['ambre'],out:'concasse',help:'Malt ambré → concassé.'},
 fermA:{n:'Fermenteur',i:'🛢️',c:'#8a4a2a',t:4,in:['houblonne','levure'],out:'ambree',help:'Moût houblonné + levure → bière ambrée.'},
-stable:{n:'Écurie',i:'🏠',c:'#9a7a46',t:Infinity,help:'Les porteurs y apportent orge et eau. Après 8 rations, le cheval tire une charrette.'},
+stable:{n:'Écurie',i:'🏠',c:'#9a7a46',t:Infinity,help:'Clôture un pré qui la touche : 4 cases par cheval. Chaque poulain prend un repas (orge et eau) par jour pendant 3 jours.'},
 relais:{n:'Relais',i:'relais',c:'#8a6a42',t:Infinity,help:'Les porteurs y déposent leur charge sur les longs trajets, un autre la reprend. À poser au bord d’un chemin.'},
 rot:{n:'Tourner',i:'🔄',help:'Touche un bâtiment ou un chemin pour changer sa sortie.'},
 move:{n:'Déplacer',i:'✋',help:'Touche un élément, puis sa nouvelle place.'},
@@ -35,6 +35,7 @@ let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{map:{},malt:0}
 s.coins??=300;s.step??=0;s.done??=0;
 const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux d’ambrée',malt:'sacs de malt',biere:'tonneaux de bière'};
 function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere',10]];return base[i]||(s.amb&&i%3==2?['ambree',i+2]:i%2?['biere',8+i*2]:['malt',10+i*4])}
+function compter(t,item,n=1){const j=Math.floor((s.heure||0)/240);if(s.stats?.jour!==j)s.stats={jour:j,p:{},c:{},hier:s.stats?.jour===j-1?{p:s.stats.p,c:s.stats.c}:{p:{},c:{}}};s.stats[t][item]=(s.stats[t][item]||0)+n}
 function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
 const order=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
@@ -64,7 +65,7 @@ const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!riv
 const make=(t,d)=>{const c={t,d,p:0,q:[],item:null,out:null};if(WS[t]){c.g={};c.buf=Object.fromEntries(WS[t].in.map(i=>[i,0]));c.stock=0;c.level=1;c.workers=[]}return c};
 const say=t=>$('help').textContent=t;
 function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').hidden=!room;
- $('stat').innerHTML=room?`Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/10`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
+ $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/10`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
 let menu=false,ask=null;
 function nav(){const list=(room?WS[room.t].tools:OUT).filter(k=>!['belt','del','rot','move'].includes(k));$('nav').innerHTML='';
  const quick=room?['build','up']:['build','belt','up'];
@@ -83,7 +84,7 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
  hud();nav();say(!h?'Malterie : orge + eau. Brasserie : malt, eau, houblon, levure.':h.t=='house'?'Les ouvriers transportent automatiquement l’orge, l’eau et le malt entre les machines.':'Les ouvriers approvisionnent automatiquement les machines et évacuent les tonneaux.')}
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
- if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=5)return false;h.stock++;return true}}
+ if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=5)return false;h.stock++;compter('p',item);return true}}
  else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree')return false;s[item=='malt'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
@@ -201,7 +202,7 @@ function takeFromSource(h,src,limit){
  return qty;
 }
 function deliverToDestination(h,dst,item,qty){
- if(dst.type==='stock'){const n=Math.min(qty,10-h.stock);h.stock+=n;return n}
+ if(dst.type==='stock'){const n=Math.min(qty,10-h.stock);h.stock+=n;compter('p',WS[h.t].out,n);return n}
  const c=h.g[dst.key];if(!c)return 0;
  const n=Math.min(qty,3-c.q.filter(v=>v===item).length);
  for(let i=0;i<n;i++)c.q.push(item);
@@ -360,7 +361,7 @@ $('nav').addEventListener('pointerdown',fermerSup);
 cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);first=last=cell(e);start=pt=point(e);moved=false;peint=false;depuis=Date.now();
  if(choix.size&&effacable(...first)){peint=true;ignore=true;choisir(...first);return}
  ignore=fermerSup();
- const k=first+'',c=grid()[k],trace=tool=='belt'||tool=='sorge'||tool=='shoublon';
+ const k=first+'',c=grid()[k],trace=tool=='belt'||tool=='sorge'||tool=='shoublon'||tool=='spre';
  const bat=c&&c.t!='belt',autre=!trace&&(c&&!c.fix||!c&&!room&&s.plant?.[k]);
  if(bat||autre)timer=setTimeout(()=>{sel=null;menu=false;nav();navigator.vibrate&&navigator.vibrate(30);if(bat){hold=k;ouvrirSup(...first);say('Glisse pour le déplacer, ou touche Supprimer.')}else{peint=ignore=true;choisir(...first);say('Glisse sur d’autres chemins ou champs pour les ajouter.')}},350)};
 cv.onpointermove=e=>{if(e.pointerId!==id)return;const avant=pt;pt=point(e);
@@ -369,7 +370,7 @@ cv.onpointermove=e=>{if(e.pointerId!==id)return;const avant=pt;pt=point(e);
  if(peint){const c=cell(e);let[x,y]=last;while(x!==c[0]||y!==c[1]){if(x!==c[0])x+=Math.sign(c[0]-x);else y+=Math.sign(c[1]-y);choisir(x,y)}last=c;return}
  if(loin&&!moved){moved=true;clearTimeout(timer)}
  if(!moved)return;
- if(tool=='belt'||tool=='sorge'||tool=='shoublon'){const c=cell(e);if(c+''!=last+''){drag(last,c);last=c}}
+ if(tool=='belt'||tool=='sorge'||tool=='shoublon'||tool=='spre'){const c=cell(e);if(c+''!=last+''){drag(last,c);last=c}}
  else if(!room){panx+=pt[0]-avant[0];pany+=pt[1]-avant[1]}};
 cv.onpointerup=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(timer);
  if(hold){const G=grid(),[x,y]=cell(e),k=x+','+y,c=G[hold];if(k!=hold&&moved){if(free(x,y)&&(!G[k]||G[k].t=='belt')&&fits(c.t,x,y)){G[k]=c;delete G[hold];fermerSup();say('Bâtiment déplacé.')}else say('Impossible de le poser ici.')}hold=null}

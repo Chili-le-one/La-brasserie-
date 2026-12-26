@@ -61,7 +61,7 @@ const navP=nav;nav=function(){if(surFermeture)fermerPanneau();navP();if(!menu||r
  panneau('Construction',()=>croix.onclick());
  const est=(b,liste)=>liste.some(n=>b.textContent.startsWith(n));
  const fermes=[T.farm.n+' ·',T.hop.n+' ·'],semis=Object.values(CULT).map(c=>c[1]+' ·');
- const groupes=[['Fermes',b=>est(b,fermes)],['Semis',b=>est(b,semis)],['Ateliers et bâtiments',b=>b!==croix&&!est(b,['Sauvegarde','Nouvelle partie'])]];
+ const groupes=[['Fermes',b=>est(b,fermes)],['Semis et prés',b=>est(b,semis)],['Ateliers et bâtiments',b=>b!==croix&&!est(b,['Sauvegarde','Nouvelle partie'])]];
  const pris=new Set();for(const[titre,oui]of groupes){const liste=tous.filter(b=>!pris.has(b)&&oui(b));if(!liste.length)continue;const d=rubrique(titre);
   for(const b of liste){pris.add(b);b.style.flex='0 0 30%';d.appendChild(b)}}
  $('nav').innerHTML=''};
@@ -83,3 +83,36 @@ const tapD=tap;tap=function(x,y){if(!room&&tool!=='del'&&isHub(x,y))return ouvri
 cv.addEventListener('pointerdown',()=>{if(!menu)fermerPanneau()});
 const drawP=draw;draw=function(){drawP();roue.hidden=!!room||!volet.hidden;roue.style.display=roue.hidden?'none':'';roue.style.top=cv.getBoundingClientRect().top+6+'px'};
 nav();
+
+/* ===== Croix sur les autres menus ===== */
+const arbre0=arbre;arbre=function(){arbre0();const boite=pan.firstChild,x=bouton(boite,'✕',()=>pan.hidden=true);x.style.cssText+='position:absolute;top:6px;right:6px';x.setAttribute('aria-label','Fermer');boite.style.position='relative'};
+/* ===== Pourquoi un bâtiment est bloqué ===== */
+const INGR={orge:'orge',eau:'eau',malt:'malt',houblon:'houblon',levure:'levure',ambre:'malt ambré'};
+function raison(k,c){if(c.pause)return 'En pause';PARCOURS.clear();const acces=access(k);if(c.t==='relais')return acces.size?'':'Aucun chemin à côté';
+ if(!acces.size)return 'Aucun chemin à côté';const depuis=[...access('depot')];if(!depuis.some(d=>route(d,acces)))return 'Chemin non relié à l’entrepôt';
+ if(c.t==='stable'){if(!c.chevaux?.length)return 'Pré trop petit : 4 cases qui touchent l’écurie';return c.besoin&&(!c.r.orge||!c.r.eau)?'Il manque de l’orge ou de l’eau':''}
+ const ws=WS[c.t];if(ws){if(c.stock>=10)return 'Stock plein';const m=ws.in.filter(i=>!c.buf[i]);return m.length?'Il manque : '+m.map(i=>INGR[i]||i).join(', '):''}
+ return (c.n||0)>=6?'Stock plein : pas encore ramassé':''}
+const fiche0=ouvrirFiche;ouvrirFiche=function(k){fiche0(k);const t=raison(k,s.map[k]);if(!t)return;const d=document.createElement('div');d.textContent=t;
+ d.style.cssText='max-width:170px;padding:6px 8px;font-size:12px;background:#f6e4b6;color:#2a170c;border:3px solid #c8432c';fiche.prepend(d);
+ fiche.style.left=Math.max(4,Math.min(innerWidth-fiche.offsetWidth-4,parseFloat(fiche.style.left)))+'px'};
+/* ===== Menu ☰ : sauvegarde en fichier, statistiques, mise à jour ===== */
+function recharger(texte){let d;try{d=JSON.parse(texte)}catch(e){}
+ if(!d||typeof d.map!=='object'||typeof d.coins!=='number')return say('Ce fichier n’est pas une sauvegarde.');
+ try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){return say('Ce navigateur refuse l’enregistrement.')}Storage.prototype.setItem=()=>{};location.reload()}
+function menuSauvegarde(){panneau('Sauvegarde');const d=rubrique('');
+ bouton(d,'Télécharger le fichier',()=>{save();const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));l.download='brasserie-sauvegarde.json';l.click();say('Fichier dans tes téléchargements.')});
+ bouton(d,'Charger un fichier',()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>f.files[0]?.text().then(recharger);f.click()});
+ bouton(d,'Copier / coller le texte',()=>{fermerPanneau();zoneTxt.value=JSON.stringify(s);sv.hidden=false})}
+function menuStats(){panneau('Statistiques');compter('p','malt',0);const{p,c,hier}=s.stats,items=new Set([p,c,hier.p,hier.c].flatMap(Object.keys));
+ const d=rubrique('Par jour de jeu : produit / consommé');d.style.display='block';
+ for(const i of items){const l=document.createElement('div');l.textContent=`${INGR[i]||NAME[i]||i} : aujourd’hui ${p[i]||0} / ${c[i]||0}, hier ${hier.p[i]||0} / ${hier.c[i]||0}`;l.style.padding='3px 0';d.appendChild(l)}}
+let nouvelle='';
+function chercherMaj(){return fetch('js/version.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{const v=t.match(/VERSION='([^']+)'/)?.[1];if(!v)throw 0;nouvelle=v!==VERSION?v:'';roue.textContent=nouvelle?'☰•':'☰'})}
+async function installer(){save();try{for(const n of await caches.keys())if(n.startsWith('brasserie-'))await caches.delete(n);await (await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}location.reload()}
+roue.onclick=()=>{panneau('Partie');const d=rubrique(`Version ${VERSION}`);
+ bouton(d,'Sauvegarde',menuSauvegarde);bouton(d,'Statistiques',menuStats);
+ bouton(d,nouvelle?`Installer la ${nouvelle}`:'Mettre à jour',()=>{if(nouvelle)return installer();say('Recherche…');chercherMaj().then(()=>{if(nouvelle){roue.onclick();say(`Version ${nouvelle} disponible.`)}else say('Le jeu est à jour.')}).catch(()=>say('Pas de connexion : réessaie plus tard.'))});
+ bouton(d,'Nouvelle partie',()=>{if(Date.now()-raz>4000){raz=Date.now();return say('Tout sera effacé. Retouche pour confirmer.')}
+  localStorage.setItem=()=>{};Storage.prototype.setItem=()=>{};try{localStorage.removeItem(KEY)}catch(e){}location.reload()})};
+chercherMaj().catch(()=>{});setInterval(()=>chercherMaj().catch(()=>{}),600000);
