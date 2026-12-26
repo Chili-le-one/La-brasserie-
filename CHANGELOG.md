@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.16.0
+- Suppression de plusieurs chemins et champs d’un coup
+- Un bâtiment ne se pose que sur un toucher bref et immobile, puis retour au déplacement
+
 ## 0.15.0
 - Déplacement sur la carte avec un doigt
 - Bouton Retirer remplacé par un appui long puis Supprimer
