@@ -40,7 +40,7 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
  for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&c.besoin>0&&!c.pause){ecurie(c);for(const item of['orge','eau']){
   const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<c.besoin)dst.push({k,item,fill})}}
- for(const item of['malt','biere','ambree'])if(!(reste>0&&item===voulu))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
+ for(const item of['malt','biere','ambree','ambre'])if(!(reste>0&&item===voulu)&&(item!=='ambre'||s.tav)&&(!s.tav||place(item)>others.filter(o=>o.job.dst==='depot').length*L.cap))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
  const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
  for(const[i,n]of Object.entries(s.depot||{})){const libre=n-others.filter(o=>!o.carry&&o.job.src==='depot'&&o.job.item===i).length*L.cap;

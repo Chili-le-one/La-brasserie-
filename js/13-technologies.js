@@ -7,7 +7,8 @@ mains:['Mains agiles',3,'ateliers +30 %','brassage'],bottes:['Bonnes bottes',2,'
 paniers:['Grands paniers',4,'charge +2','bottes'],irrigation:['Irrigation',4,'productions +25 %','paniers'],
 brouettes:['Brouettes',3,'à acheter dans Transport','brassage'],lanternes:['Lanternes',2,'nuit : -15 % seulement','brouettes'],
 ecurie:['Écurie',8,'chevaux et charrettes','lanternes']};
-const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie']};
+TAL.ration=['Ration riche',2,'chevaux : pauses plus rares','ecurie'];TAL.box=['Box confortable',3,'pauses encore plus rares','ration'];
+const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box']};
 function a(id){return!!s.tal[id]}
 const points=()=>s.step-Object.keys(s.tal).reduce((t,i)=>t+(s.tal[i]==='offert'?0:TAL[i]?.[1]||0),0);
 const BASE=LV.map(l=>[l.cap,l.v]);

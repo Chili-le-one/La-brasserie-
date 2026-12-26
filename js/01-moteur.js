@@ -33,7 +33,7 @@ const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
 let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{map:{},malt:0};s.beer=s.beer||0;
 s.coins??=300;s.step??=0;s.done??=0;
-const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux d’ambrée',malt:'sacs de malt',biere:'tonneaux de bière'};
+const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux de bière ambrée',malt:'sacs de malt',biere:'tonneaux de bière blonde'};
 function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere',10]];return base[i]||(s.amb&&i%3==2?['ambree',i+2]:i%2?['biere',8+i*2]:['malt',10+i*4])}
 function compter(t,item,n=1){const j=Math.floor((s.heure||0)/240);if(s.stats?.jour!==j)s.stats={jour:j,p:{},c:{},hier:s.stats?.jour===j-1?{p:s.stats.p,c:s.stats.c}:{p:{},c:{}}};s.stats[t][item]=(s.stats[t][item]||0)+n}
 function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
@@ -68,7 +68,7 @@ function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').
  $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/10`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
 let menu=false,ask=null;
 function nav(){const list=(room?WS[room.t].tools:OUT).filter(k=>!['belt','del','rot','move'].includes(k));$('nav').innerHTML='';
- const quick=room?['build','up']:['build','belt','up'];
+ const quick=room?['build','up']:['build','up'];
  for(const k of menu?[...list,'close']:quick){const b=document.createElement('button'),cur=k=='build'&&list.includes(tool);b.innerHTML=`<b>${pic(T[cur?tool:k].i)}</b>${T[k].n}${menu&&COST[k]?' · '+COST[k]:''}`;if(k==tool||cur)b.className='on';
   b.onclick=()=>{ask=null;if(k=='up')return upgrade();sel=null;if(k=='build')menu=true;else{menu=false;if(k=='close'){if(!room)tool='none'}else if(k==tool&&!room){tool='none';say('Glisse pour te déplacer sur la carte.')}else{tool=k;say(T[k].help)}}nav()};$('nav').appendChild(b)}
  $('in').hidden=!(sel&&WS[grid()[sel]?.t])}
@@ -85,7 +85,7 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
  if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=5)return false;h.stock++;compter('p',item);return true}}
- else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree')return false;s[item=='malt'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
+ else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree'&&!(item=='ambre'&&s.tav))return false;s[item=='malt'||item=='ambre'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
  if(WS[c.t]){if(c.buf[item]===undefined)return false;if(c.buf[item]<8)c.buf[item]++;if(room==c)hud();return true}

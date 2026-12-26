@@ -116,3 +116,34 @@ roue.onclick=()=>{panneau('Partie');const d=rubrique(`Version ${VERSION}`);
  bouton(d,'Nouvelle partie',()=>{if(Date.now()-raz>4000){raz=Date.now();return say('Tout sera effacé. Retouche pour confirmer.')}
   localStorage.setItem=()=>{};Storage.prototype.setItem=()=>{};try{localStorage.removeItem(KEY)}catch(e){}location.reload()})};
 chercherMaj().catch(()=>{});setInterval(()=>chercherMaj().catch(()=>{}),600000);
+
+/* ===== Stockage : coffres (argent), silos (grain), caves (bière) ===== */
+s.stock??={coffre:0,silo:0,cave:0};
+const STOCKS={coffre:['Coffre',300,2000,3000],silo:['Silo à grain',150,30,30],cave:['Cave à bière',200,20,20]},MAXI=5;
+const capacite=t=>STOCKS[t][2]+STOCKS[t][3]*s.stock[t];
+function place(item){const grain=item==='malt'||item==='ambre',d=s.depot||{};
+ return capacite(grain?'silo':'cave')-(grain?(d.malt||0)+(d.ambre||0):(d.biere||0)+(d.ambree||0))}
+RACHAT.ambre=2;
+/* l’argent au-delà des coffres ne rentre plus (ce qu’on a déjà est gardé) */
+let avant=s.coins;function borner(){const max=capacite('coffre');if(s.coins>avant&&s.coins>max){s.coins=Math.max(avant,max)}avant=s.coins}
+const stepC=step;step=function(G,h,dt){stepC(G,h,dt);if(!h)borner()};
+ouvrirDepot=function(){panneau('Entrepôt');borner();
+ if(!s.tav){rubrique('Pendant le tutoriel, tout ce qui arrive sert la commande.');return}
+ for(const[i,prix]of Object.entries(RACHAT)){const n=s.depot[i]||0,d=rubrique(`${NAME[i]} : ${n}`);
+  bouton(d,`Vendre (+${n*prix})`,()=>{const q=s.depot[i]||0;s.coins+=q*prix;s.depot[i]=0;borner();hud();save();ouvrirDepot()});
+  if(i!=='ambre')bouton(d,s.envoi[i]?'Envoi à la taverne : oui':'Envoi à la taverne : non',()=>{s.envoi[i]=!s.envoi[i];save();ouvrirDepot()})}
+ const d=rubrique(`Argent ${s.coins}/${capacite('coffre')} · grain ${capacite('silo')-place('malt')}/${capacite('silo')} · bière ${capacite('cave')-place('biere')}/${capacite('cave')}`);
+ for(const[t,[nom,prix]]of Object.entries(STOCKS))if(s.stock[t]<MAXI)bouton(d,`${nom} ${s.stock[t]+1}/${MAXI} · ${prix}`,()=>{if(s.coins<prix)return say(`Il faut ${prix} pièces.`);s.coins-=prix;s.stock[t]++;avant=s.coins;hud();save();ouvrirDepot()})};
+/* ===== Chemin rangé dans le menu construction ===== */
+const navC=nav;nav=function(){navC();if(room)return;
+ if(menu){const d=rubrique('Chemins');bouton(d,`Tracer un chemin · ${Object.values(s.map).filter(c=>c.t==='belt'&&!c.fix).length}/${quota()}`,()=>{fermerPanneau();menu=false;tool='belt';sel=null;nav();say(T.belt.help)})}
+ else if(tool==='belt'){const b=document.createElement('button');b.textContent='Fin du tracé';b.onclick=()=>{tool='none';nav()};$('nav').appendChild(b)}};
+/* ===== Statistiques en tableau ===== */
+menuStats=function(){panneau('Statistiques');compter('p','malt',0);const{p,c}=s.stats,items=[...new Set([p,c].flatMap(Object.keys))].filter(i=>p[i]||c[i]);
+ const t=document.createElement('table');t.style.cssText='width:100%;border-collapse:collapse';
+ const ligne=cases=>{const tr=t.insertRow();cases.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;td.style.cssText='padding:5px 4px;border-bottom:1px solid #c08a4c;text-align:'+(i?'right':'left')})};
+ ligne(['Aujourd’hui','Produit','Utilisé']);for(const i of items)ligne([INGR[i]||({biere:'bière blonde',ambree:'bière ambrée'})[i]||i,p[i]||0,c[i]||0]);
+ volet.appendChild(t);if(!items.length)rubrique('Rien de produit pour l’instant.')};
+/* dans un atelier, le titre laisse la place au bouton de sortie */
+const hudT=hud;hud=function(){hudT();$('title').style.display=room?'none':''};
+nav();

@@ -14,7 +14,8 @@ const step8=step;step=function(G,h,dt){step8(G,h,dt);if(h)return;
   const jour=jourJeu(),faim=c.chevaux.filter(h=>h.repas<REPAS&&h.jour!==jour);
   if(!c.pause)for(const h of faim){if(c.r.orge<1||c.r.eau<1)break;c.r.orge--;c.r.eau--;h.jour=jour;compter('c','orge');compter('c','eau');
    if(++h.repas===REPAS){save();say('Un cheval est adulte : sa charrette prend la route.')}}
-  c.besoin=c.chevaux.filter(h=>h.repas<REPAS&&h.jour!==jour).length}};
+  c.besoin=Math.max(c.chevaux.filter(h=>h.repas<REPAS&&h.jour!==jour).length,c.chevaux.some(h=>h.repas>=REPAS)?2:0)}
+ fatigue(dt)};
 IC['Écurie']=['........oo..','.......obbo.','......obbbeo','.....opbbbbb','.....opbboo.','....opbbbo..','.obbbbbbbo..','obbbbbbbbo..','opbbbbbbbo..','.obo...obo..','.opo...opo..'];
 const draw8=draw;draw=function(){draw8();if(room||cw<20||ch<20)return;
  for(const[k,v]of Object.entries(s.plant||{}))if(v==='p'&&!s.map[k]){const[x,y]=xy(k),X=ox+x*S,Y=oy+y*S,u=S/10;box(X,Y,S+.5,S+.5,'#8fbf55');
@@ -24,5 +25,12 @@ const draw8=draw;draw=function(){draw8();if(room||cw<20||ch<20)return;
   const txt=!c.chevaux.length?'pré ?':c.chevaux.map(h=>h.repas<REPAS?h.repas+'/'+REPAS:'✓').join(' ');
   g.font=`700 ${S*.4}px monospace`;g.textAlign='center';g.fillStyle='#000';g.fillText(txt,mx+1,my+S*.9+1);g.fillStyle='#fff';g.fillText(txt,mx,my+S*.9)}};
 /* une seule écurie */
-const tapE=tap;tap=function(x,y){if(!room&&tool==='stable'&&!s.map[x+','+y]&&Object.values(s.map).some(c=>c.t==='stable'))return say('Une seule écurie suffit : agrandis son pré.');return tapE(x,y)};
+const tapE=tap;tap=function(x,y){if(!room&&tool==='stable'&&!s.map[x+','+y]&&Object.entries(s.map).some(([k,c])=>c.t==='stable'&&zoneDe(...xy(k))===zoneDe(x,y)))return say('Une seule écurie par terrain : agrandis son pré.');return tapE(x,y)};
 nav();
+
+/* les chevaux s’arrêtent pour manger et se reposer : souvent au début, moins avec les technologies */
+function fatigue(dt){const limite=60+(a('ration')?45:0)+(a('box')?60:0);
+ for(const w of s.cr){if(!w.cheval)continue;if(w.dort>0){w.dort-=dt;w.repos=Math.max(w.repos||0,w.dort);continue}
+  if(w.job){w.effort=(w.effort||0)+dt;continue}
+  if((w.effort||0)<limite||w.carry)continue;const c=s.map[String(w.cheval).split('#')[0]];if(!c)continue;
+  const nourri=c.r.orge>0;if(nourri){c.r.orge--;compter('c','orge')}w.effort=0;w.dort=w.repos=nourri?20:60}}
