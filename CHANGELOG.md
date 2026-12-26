@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.21.0
+- Entrepôt : coffres, silos à grain et caves à bière limitent le stockage ; malt ambré affiché
+- Une écurie par terrain ; les chevaux font des pauses (deux technologies pour les espacer)
+- Chemin dans le menu construction ; statistiques en tableau
+- Bouton de sortie des ateliers entièrement visible ; noms « bière blonde » et « bière ambrée »
+
 ## 0.20.0
 - Une seule écurie, prés à clôturer (4 cases par cheval, 3 au maximum), 3 repas sur 3 jours
 - Menu ☰ : mise à jour, sauvegarde en fichier, statistiques
