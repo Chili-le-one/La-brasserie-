@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.20.0
+- Une seule écurie, prés à clôturer (4 cases par cheval, 3 au maximum), 3 repas sur 3 jours
+- Menu ☰ : mise à jour, sauvegarde en fichier, statistiques
+- Fiche : raison du blocage d’un bâtiment
+- Pièces visibles dans les ateliers ; mer de nuit uniforme ; croix sur l’arbre des technologies
+
 ## 0.19.0
 - Menu construction rangé par rubriques, avec une croix ; sauvegarde et nouvelle partie dans le menu ☰
 - Menu entrepôt : le surplus est stocké, puis vendu ou envoyé à la taverne
