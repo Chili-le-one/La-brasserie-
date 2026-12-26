@@ -20,7 +20,11 @@ IC['Écurie']=['........oo..','.......obbo.','......obbbeo','.....opbbbbb','....
 const draw8=draw;draw=function(){draw8();if(room||cw<20||ch<20)return;
  const enclos=(x,y)=>s.plant?.[x+','+y]==='p'||s.map[x+','+y]?.t==='stable';
  for(const[k,v]of Object.entries(s.plant||{}))if(v==='p'&&!s.map[k]){const[x,y]=xy(k),X=ox+x*S,Y=oy+y*S,u=S/10;box(X,Y,S+.5,S+.5,'#8fbf55');
-  if(!enclos(x,y-1))box(X,Y,S,u,'#8a5a2e');if(!enclos(x,y+1))box(X,Y+S-u,S,u,'#8a5a2e');if(!enclos(x-1,y))box(X,Y,u,S,'#8a5a2e');if(!enclos(x+1,y))box(X+S-u,Y,u,S,'#8a5a2e')}
+  for(let j=0;j<9;j++){const a=rn(x,y,40+j)*8+1,b=rn(x,y,60+j)*8+1;box(X+a*u,Y+b*u,u*.5,u*1.2,j%3?'#6f9c3c':'#a9d46a')}
+  if(rn(x,y,80)<.2){box(X+u*3,Y+u*4,u*4,u*3,'#d9b44a');box(X+u*3,Y+u*5,u*4,u*.5,'#a8842c')}
+  else if(rn(x,y,81)<.2){box(X+u*2.5,Y+u*5,u*5,u*2.5,'#6b4423');box(X+u*3,Y+u*5.4,u*4,u*1.2,'#5d93c4')}
+  if(!enclos(x,y-1))box(X,Y,S,u,'#8a5a2e');if(!enclos(x,y+1))box(X,Y+S-u,S,u,'#8a5a2e');if(!enclos(x-1,y))box(X,Y,u,S,'#8a5a2e');if(!enclos(x+1,y))box(X+S-u,Y,u,S,'#8a5a2e');
+  for(const d of[0,.45,.9]){if(!enclos(x,y-1))box(X+d*S,Y-u,u,u*3,'#5b3a20');if(!enclos(x,y+1))box(X+d*S,Y+S-u*2.5,u,u*3,'#5b3a20');if(!enclos(x-1,y))box(X-u*.5,Y+d*S,u*2,u,'#5b3a20');if(!enclos(x+1,y))box(X+S-u*1.5,Y+d*S,u*2,u,'#5b3a20')}}
  for(const[k,c]of Object.entries(s.map)){if(c.t!=='stable')continue;ecurie(c);const[x,y]=xy(k),[mx,my]=mid(x,y),u=S/16;
   const vus=new Set([k]),cases=[k];for(const q of cases){const[a,b]=xy(q);for(const[dx,dy]of D){const n=(a+dx)+','+(b+dy);if(!vus.has(n)&&s.plant?.[n]==='p'){vus.add(n);cases.push(n)}}}cases.shift();
   c.chevaux.forEach((h,i)=>{const w=s.cr.find(w=>w.cheval===k+'#'+i);if(w&&!(w.dort>0))return;const[hx,hy]=cases.length?mid(...xy(cases[(i*3+1)%cases.length])):[mx,my],z=u*(.4+.12*h.repas);
@@ -37,3 +41,7 @@ function fatigue(dt){const limite=60+(a('ration')?45:0)+(a('box')?60:0);
   if(w.job){w.effort=(w.effort||0)+dt;continue}
   if((w.effort||0)<limite||w.carry)continue;const c=s.map[String(w.cheval).split('#')[0]];if(!c)continue;
   const nourri=c.r.orge>0;if(nourri){c.r.orge--;compter('c','orge')}w.effort=0;w.dort=w.repos=nourri?20:60}}
+
+/* la nuit, le pré et les chevaux s'assombrissent comme le reste */
+const drawN=draw;draw=function(){drawN();const n=nuit();if(room||!n||cw<20||ch<20)return;
+ for(const[k,v]of Object.entries(s.plant||{}))if(v==='p'&&!s.map[k]){const[x,y]=xy(k);box(ox+x*S,oy+y*S,S+.5,S+.5,`rgba(14,20,62,${.5*n})`)}};

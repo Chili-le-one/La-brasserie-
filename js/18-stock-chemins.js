@@ -171,3 +171,5 @@ const navM=nav;nav=function(){navM();if(!room)return;for(const b of $('nav').chi
 if(s.salle!==6){s.salle=6;for(const c of Object.values(s.map))if(c.g){for(const f of[c,...(c.autres||[]).filter(Boolean)]){for(const k of Object.keys(f.g)){const[x,y]=k.split(',').map(Number);
     if(x>=6||y>=6||x===5&&y===3||x===0&&WS[c.t].rows.includes(y)){s.coins+=f.g[k].paye||0;delete f.g[k]}}f.workers=[]}}save()}
 hud();nav();
+/* partie bloquée par une commande déjà dépassée : on la valide */
+const stepV=step;step=function(G,h,dt){stepV(G,h,dt);if(!h&&s.done>=order()[1]){terminer();hud();save()}};

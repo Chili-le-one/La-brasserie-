@@ -38,8 +38,12 @@ s.coins??=300;s.step??=0;s.done??=0;
 const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120,port:1000},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux de bière ambrée',malt:'sacs de malt',biere:'tonneaux de bière blonde'};
 function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere',10]];return base[i]||(s.amb&&i%3==2?['ambree',i+2]:i%2?['biere',8+i*2]:['malt',10+i*4])}
 function compter(t,item,n=1){const j=Math.floor((s.heure||0)/240);if(s.stats?.jour!==j)s.stats={jour:j,p:{},c:{},hier:s.stats?.jour===j-1?{p:s.stats.p,c:s.stats.c}:{p:{},c:{}}};s.stats[t][item]=(s.stats[t][item]||0)+n}
-function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
-const order=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
+function livrer(item){if(item!==order()[0])return;s.done++;terminer()}
+/* une commande atteinte ou dépassée est validée */
+function terminer(){if(s.done<order()[1])return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
+/* une commande commencée garde son produit et sa quantité */
+function order(){const cle=s.step+'|'+!!s.tav;if(s.cmd?.cle!==cle)s.cmd={cle,v:nouvelleCommande()};return s.cmd.v}
+const nouvelleCommande=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 let room=null,tool='none',time=0;
 const W=()=>room?6:20,H=()=>room?6:42,grid=()=>room?room.g:s.map;
