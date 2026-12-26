@@ -83,7 +83,7 @@ const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left-cw/2,
 function deux(){const[a,b]=[...doigts.values()];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,d:Math.hypot(a[0]-b[0],a[1]-b[1])||1}}
 function zoomVers(z,f0,f1){z=Math.max(1,Math.min(3.5,z));const r=z/zm;panx=f1.x-(f0.x-panx)*r;pany=f1.y-(f0.y-pany)*r;zm=z}
 cv.addEventListener('pointerdown',e=>{if(room)return;doigts.set(e.pointerId,local(e));if(doigts.size<2)return;
- e.stopImmediatePropagation();clearTimeout(timer);hold=null;id=null;geste=deux()},true);
+ e.stopImmediatePropagation();clearTimeout(timer);hold=null;id=null;fermerSup();geste=deux()},true);
 cv.addEventListener('pointermove',e=>{if(!doigts.has(e.pointerId))return;doigts.set(e.pointerId,local(e));if(!geste)return;
  e.stopImmediatePropagation();if(doigts.size<2)return;const n=deux();zoomVers(zm*n.d/geste.d,geste,n);geste=n},true);
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{doigts.delete(e.pointerId);if(geste){e.stopImmediatePropagation();if(!doigts.size)geste=null}},true);

@@ -37,7 +37,7 @@ function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere'
 function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
 const order=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-let room=null,tool='farm',time=0;
+let room=null,tool='none',time=0;
 const W=()=>room?8:20,H=()=>room?10:42,grid=()=>room?room.g:s.map;
 /* un paysage par terrain : 0 départ, 1 plaine à l'est, 2 houblonnière au sud, 3 étang */
 const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<42&&(s.own||[0]).includes(zoneDe(x,y))&&terre(x,y);
@@ -66,12 +66,12 @@ function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').
  $('stat').innerHTML=room?`Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/10`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
 let menu=false,ask=null;
 function nav(){const list=(room?WS[room.t].tools:OUT).filter(k=>!['belt','del','rot','move'].includes(k));$('nav').innerHTML='';
- const quick=room?['build','del','up']:['build','belt','del','up'];
+ const quick=room?['build','up']:['build','belt','up'];
  for(const k of menu?[...list,'close']:quick){const b=document.createElement('button'),cur=k=='build'&&list.includes(tool);b.innerHTML=`<b>${pic(T[cur?tool:k].i)}</b>${T[k].n}${menu&&COST[k]?' · '+COST[k]:''}`;if(k==tool||cur)b.className='on';
-  b.onclick=()=>{ask=null;if(k=='up')return upgrade();sel=null;if(k=='build')menu=true;else{menu=false;if(k!='close'){tool=k;say(T[k].help)}}nav()};$('nav').appendChild(b)}
+  b.onclick=()=>{ask=null;if(k=='up')return upgrade();sel=null;if(k=='build')menu=true;else{menu=false;if(k=='close'){if(!room)tool='none'}else if(k==tool&&!room){tool='none';say('Glisse pour te déplacer sur la carte.')}else{tool=k;say(T[k].help)}}nav()};$('nav').appendChild(b)}
  $('in').hidden=!(sel&&WS[grid()[sel]?.t])}
 $('in').onclick=()=>{if(sel)enter(grid()[sel])};
-function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'farm';
+function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
  if(h){
   h.level=Math.max(1,Math.min(5,h.level||1));
   if(!Array.isArray(h.workers))h.workers=[];
@@ -334,21 +334,39 @@ function tap(x,y){const G=grid(),k=x+','+y,c=G[k];
  if(c){if(tool=='belt')c.d=(c.d+1)%4;return}
  if(tool!='belt'&&!fits(tool,x,y))return say(T[tool].help);
  if(!room&&COST[tool]){if(s.coins<COST[tool])return say(`Il faut ${COST[tool]} pièces.`);s.coins-=COST[tool]}
- G[k]=make(tool,0);if(tool==='belt'&&!room)D.forEach(([dx,dy],i)=>{const o=G[(x+dx)+','+(y+dy)];if(o?.t==='belt'){link(G[k],i);link(o,(i+2)%4)}});hud()}
+ if(tool==='none')return;G[k]=make(tool,0);if(tool==='belt'&&!room)D.forEach(([dx,dy],i)=>{const o=G[(x+dx)+','+(y+dy)];if(o?.t==='belt'){link(G[k],i);link(o,(i+2)%4)}});hud()}
 function drag(a,b){let[x,y]=a;const G=grid();while(x!=b[0]||y!=b[1]){const d=x<b[0]?0:x>b[0]?2:y<b[1]?1:3,nx=x+D[d][0],ny=y+D[d][1];
  if(tool=='del'){for(const k of[x+','+y,nx+','+ny])if(G[k]&&!WS[G[k].t]){s.coins+=COST[G[k].t]||0;delete G[k];hud()}}
  else{const k=x+','+y,n=nx+','+ny;if(!G[k]&&free(x,y))G[k]=make('belt',d);if(!G[n]&&free(nx,ny))G[n]=make('belt',d);if(!room&&G[k]?.t==='belt'&&G[n]?.t==='belt'){link(G[k],d);link(G[n],(d+2)%4)}}
  x=nx;y=ny}}
 let id=null,first,last,moved,timer,hold=null,pt,start;
 const point=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);first=last=cell(e);start=pt=point(e);moved=false;
- const k=first+'',c=grid()[k];if(c&&c.t!='belt')timer=setTimeout(()=>{hold=k;sel=null;menu=false;nav();navigator.vibrate&&navigator.vibrate(30);say('Glisse jusqu’à sa nouvelle place.')},350)};
-cv.onpointermove=e=>{if(e.pointerId!==id)return;pt=point(e);if(hold)return;
- if(Math.hypot(pt[0]-start[0],pt[1]-start[1])>10){moved=true;clearTimeout(timer)}
- if(moved&&(tool=='belt'||tool=='del'||tool=='sorge'||tool=='shoublon')){const c=cell(e);if(c+''!=last+''){drag(last,c);last=c}}};
+/* appui long : un bouton Supprimer apparaît à droite ; toucher ailleurs le fait disparaître */
+const sup=document.createElement('button');sup.textContent='Supprimer';sup.hidden=true;document.body.appendChild(sup);
+sup.style.cssText='position:fixed;z-index:20;padding:10px 12px;font:inherit;font-size:14px;background:#c0392b;color:#fff;border:3px solid #2a1c0e;width:auto';
+let cible=null,ignore=false;
+function fermerSup(){const ouvert=!sup.hidden;sup.hidden=true;cible=null;ask=null;return ouvert}
+function ouvrirSup(x,y){const r=cv.getBoundingClientRect();cible=[x,y];sup.hidden=false;
+ const gauche=r.left+ox+(x+1)*S+6,l=sup.offsetWidth;
+ sup.style.left=(gauche+l>innerWidth-4?r.left+ox+x*S-l-6:gauche)+'px';sup.style.top=(r.top+oy+(y+.5)*S-sup.offsetHeight/2)+'px'}
+sup.onclick=()=>{if(!cible)return;const[x,y]=cible,k=x+','+y,avant=tool;tool='del';tap(x,y);tool=avant;save();
+ if(!grid()[k]&&!(!room&&s.plant?.[k]))fermerSup()};
+$('nav').addEventListener('pointerdown',fermerSup);
+cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);first=last=cell(e);start=pt=point(e);moved=false;ignore=fermerSup();
+ const k=first+'',c=grid()[k],trace=tool=='belt'||tool=='sorge'||tool=='shoublon';
+ const bat=c&&c.t!='belt',autre=!trace&&(c&&!c.fix||!c&&!room&&s.plant?.[k]);
+ if(bat||autre)timer=setTimeout(()=>{sel=null;menu=false;nav();navigator.vibrate&&navigator.vibrate(30);ouvrirSup(...first);
+  if(bat){hold=k;say('Glisse pour le déplacer, ou touche Supprimer.')}else{ignore=true;say('Touche Supprimer pour le retirer.')}},350)};
+cv.onpointermove=e=>{if(e.pointerId!==id)return;const avant=pt;pt=point(e);
+ const loin=Math.hypot(pt[0]-start[0],pt[1]-start[1])>10;
+ if(hold){if(loin){sup.hidden=true;moved=true}return}
+ if(loin&&!moved){moved=true;clearTimeout(timer)}
+ if(!moved)return;
+ if(tool=='belt'||tool=='sorge'||tool=='shoublon'){const c=cell(e);if(c+''!=last+''){drag(last,c);last=c}}
+ else if(!room){panx+=pt[0]-avant[0];pany+=pt[1]-avant[1]}};
 cv.onpointerup=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(timer);
- if(hold){const G=grid(),[x,y]=cell(e),k=x+','+y,c=G[hold];if(k!=hold){if(free(x,y)&&(!G[k]||G[k].t=='belt')&&fits(c.t,x,y)){G[k]=c;delete G[hold];say('Bâtiment déplacé.')}else say('Impossible de le poser ici.')}hold=null}
- else if(!moved)tap(...first);save()};
+ if(hold){const G=grid(),[x,y]=cell(e),k=x+','+y,c=G[hold];if(k!=hold&&moved){if(free(x,y)&&(!G[k]||G[k].t=='belt')&&fits(c.t,x,y)){G[k]=c;delete G[hold];fermerSup();say('Bâtiment déplacé.')}else say('Impossible de le poser ici.')}hold=null}
+ else if(!moved&&!ignore)tap(...first);save()};
 cv.onpointercancel=()=>{clearTimeout(timer);hold=null;id=null};
 cv.oncontextmenu=e=>e.preventDefault();
 function ghost(){if(!hold)return;const c=grid()[hold],x=Math.floor((pt[0]-ox)/S),y=Math.floor((pt[1]-oy)/S),k=x+','+y,ok=k==hold||(free(x,y)&&(!grid()[k]||grid()[k].t=='belt')&&fits(c.t,x,y));
