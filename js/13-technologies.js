@@ -8,7 +8,8 @@ paniers:['Grands paniers',4,'charge +2','bottes'],irrigation:['Irrigation',4,'pr
 brouettes:['Brouettes',3,'à acheter dans Transport','brassage'],lanternes:['Lanternes',2,'nuit : -15 % seulement','brouettes'],
 ecurie:['Écurie',8,'chevaux et charrettes','lanternes']};
 TAL.ration=['Ration riche',2,'chevaux : pauses plus rares','ecurie'];TAL.box=['Box confortable',3,'pauses encore plus rares','ration'];
-const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box']};
+TAL.tpan=['Paniers de taverne',1,'porteurs de taverne : 3 unités'];TAL.tbrou=['Brouettes de taverne',2,'5 unités, plus rapides','tpan'];TAL.tchar=['Charrettes de taverne',3,'8 unités, sans écurie','tbrou'];
+const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box'],Taverne:['tpan','tbrou','tchar']};
 function a(id){return!!s.tal[id]}
 const points=()=>s.step-Object.keys(s.tal).reduce((t,i)=>t+(s.tal[i]==='offert'?0:TAL[i]?.[1]||0),0);
 const BASE=LV.map(l=>[l.cap,l.v]);

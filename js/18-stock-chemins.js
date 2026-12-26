@@ -91,7 +91,7 @@ const INGR={orge:'orge',eau:'eau',malt:'malt',houblon:'houblon',levure:'levure',
 function raison(k,c){if(c.pause)return 'En pause';PARCOURS.clear();const acces=access(k);if(c.t==='relais')return acces.size?'':'Aucun chemin à côté';
  if(!acces.size)return 'Aucun chemin à côté';const depuis=[...access('depot')];if(!depuis.some(d=>route(d,acces)))return 'Chemin non relié à l’entrepôt';
  if(c.t==='stable'){if(!c.chevaux?.length)return 'Pré trop petit : 4 cases qui touchent l’écurie';return c.besoin&&(!c.r.orge||!c.r.eau)?'Il manque de l’orge ou de l’eau':''}
- const ws=WS[c.t];if(ws){if(c.stock>=10)return 'Stock plein';const m=ws.in.filter(i=>!c.buf[i]);return m.length?'Il manque : '+m.map(i=>INGR[i]||i).join(', '):''}
+ const ws=WS[c.t];if(ws){if(c.stock>=maxStock(c))return 'Stock plein';const m=ws.in.filter(i=>!c.buf[i]);return m.length?'Il manque : '+m.map(i=>INGR[i]||i).join(', '):''}
  return (c.n||0)>=6?'Stock plein : pas encore ramassé':''}
 const fiche0=ouvrirFiche;ouvrirFiche=function(k){fiche0(k);const t=raison(k,s.map[k]);if(!t)return;const d=document.createElement('div');d.textContent=t;
  d.style.cssText='max-width:170px;padding:6px 8px;font-size:12px;background:#f6e4b6;color:#2a170c;border:3px solid #c8432c';fiche.prepend(d);
@@ -119,7 +119,7 @@ chercherMaj().catch(()=>{});setInterval(()=>chercherMaj().catch(()=>{}),600000);
 
 /* ===== Stockage : coffres (argent), silos (grain), caves (bière) ===== */
 s.stock??={coffre:0,silo:0,cave:0};
-const STOCKS={coffre:['Coffre',300,2000,3000],silo:['Silo à grain',150,30,30],cave:['Cave à bière',200,20,20]},MAXI=5;
+const STOCKS={coffre:['Coffre',300,5000,5000],silo:['Silo à grain',150,80,60],cave:['Cave à bière',200,60,40]},MAXI=5;
 const capacite=t=>STOCKS[t][2]+STOCKS[t][3]*s.stock[t];
 function place(item){const grain=item==='malt'||item==='ambre',d=s.depot||{};
  return capacite(grain?'silo':'cave')-(grain?(d.malt||0)+(d.ambre||0):(d.biere||0)+(d.ambree||0))}
@@ -158,3 +158,16 @@ const navE=nav;nav=function(){navE();if(!room)return;const c=room;c.autres??=[];
  if(n<3)ajout(`+ Étage · ${PRIX_ETAGE[n-1]}`,()=>{const prix=PRIX_ETAGE[n-1];if(s.coins<prix)return say(`Il faut ${prix} pièces.`);s.coins-=prix;
   if(c.autres.length<1)c.autres=[null];c.autres.push({g:{},workers:[]});allerEtage(c.autres.length-1);hud();say('Nouvel étage : installe tes machines.')})};
 nav();
+
+/* ===== Machines payantes : chaque exemplaire d'un même atelier coûte 50 % de plus ===== */
+const PRIX_MACHINE={mill:20,soak:30,germ:40,kiln:50,mash:40,boil:50,ferm:60,roast:60};
+const prixMachine=t=>{let n=0;for(const g of[room.g,...(room.autres||[]).filter(Boolean).map(f=>f.g)])for(const c of Object.values(g))if(c.t===t)n++;return Math.round(PRIX_MACHINE[t]*1.5**n)};
+const tapM=tap;tap=function(x,y){if(!room)return tapM(x,y);const h=room,k=x+','+y,avant=h.g[k];
+ if(tool==='del'){tapM(x,y);if(avant&&!h.g[k]&&avant.paye){s.coins+=avant.paye;hud();save()}return}
+ if(!PRIX_MACHINE[tool]||avant)return tapM(x,y);const t=tool,prix=prixMachine(t);if(s.coins<prix)return say(`Il faut ${prix} pièces.`);
+ tapM(x,y);if(h.g[k]&&h.g[k].t===t){h.g[k].paye=prix;s.coins-=prix;hud();save();nav()}};
+const navM=nav;nav=function(){navM();if(!room)return;for(const b of $('nav').children)for(const t in PRIX_MACHINE)if(T[t]&&b.textContent.trim()===T[t].n)b.append(` · ${prixMachine(t)}`)};
+/* salle réduite : ce qui dépasse est retiré et remboursé, les ouvriers sont replacés */
+if(s.salle!==6){s.salle=6;for(const c of Object.values(s.map))if(c.g){for(const f of[c,...(c.autres||[]).filter(Boolean)]){for(const k of Object.keys(f.g)){const[x,y]=k.split(',').map(Number);
+    if(x>=6||y>=6||x===5&&y===3||x===0&&WS[c.t].rows.includes(y)){s.coins+=f.g[k].paye||0;delete f.g[k]}}f.workers=[]}}save()}
+hud();nav();

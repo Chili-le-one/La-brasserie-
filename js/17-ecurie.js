@@ -4,13 +4,13 @@
 const REPAS=3,CASES_PRE=4,jourJeu=()=>Math.floor((s.heure||0)/240);
 function pre(k){const vus=new Set(),file=[k];for(const q of file){const[x,y]=xy(q);for(const[dx,dy]of D){const n=(x+dx)+','+(y+dy);if(!vus.has(n)&&s.plant?.[n]==='p'){vus.add(n);file.push(n)}}}return vus.size}
 const ecurie=c=>{c.r??={orge:0,eau:0};c.chevaux??=c.adulte?[{repas:REPAS}]:[];delete c.adulte};
-function transport(w){return w.cheval?{cap:12+(a('paniers')?2:0),v:2.4*(a('bottes')?1.2:1),m:2}:LV[s.tl]}
+function transport(w){if(w.tav)return[{cap:2,v:1.6,m:0},{cap:3,v:1.7,m:0},{cap:5,v:1.9,m:1},{cap:8,v:2.2,m:1}][['tpan','tbrou','tchar'].filter(a).length];return w.cheval?{cap:12+(a('paniers')?2:0),v:2.4*(a('bottes')?1.2:1),m:2}:LV[s.tl]}
 function atteler(start){s.cr=s.cr.filter(w=>{if(!w.cheval)return true;const[k,i]=String(w.cheval).split('#');return s.map[k]?.t==='stable'&&i!==undefined&&s.map[k].chevaux?.[i]?.repas>=REPAS});
  for(const[k,c]of Object.entries(s.map)){if(c.t!=='stable')continue;ecurie(c);c.chevaux.forEach((h,i)=>{const id=k+'#'+i,q=[...access(k)][0];
   if(h.repas<REPAS||!q||s.cr.some(w=>w.cheval===id))return;const[x,y]=xy(q);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0,cheval:id})})}}
 const step8=step;step=function(G,h,dt){step8(G,h,dt);if(h)return;
  for(const[k,c]of Object.entries(G)){if(c.t!=='stable')continue;ecurie(c);
-  if(c.chevaux.length<Math.min(3,Math.floor(pre(k)/CASES_PRE)))c.chevaux.push({repas:0,jour:-1});
+  if(c.chevaux.length<Math.min(3,Math.floor(pre(k)/CASES_PRE))&&c.chevaux.every((h,i)=>h.repas>=REPAS&&s.cr.some(w=>w.cheval===k+'#'+i)))c.chevaux.push({repas:0,jour:-1});
   const jour=jourJeu(),faim=c.chevaux.filter(h=>h.repas<REPAS&&h.jour!==jour);
   if(!c.pause)for(const h of faim){if(c.r.orge<1||c.r.eau<1)break;c.r.orge--;c.r.eau--;h.jour=jour;compter('c','orge');compter('c','eau');
    if(++h.repas===REPAS){save();say('Un cheval est adulte : sa charrette prend la route.')}}
@@ -18,10 +18,13 @@ const step8=step;step=function(G,h,dt){step8(G,h,dt);if(h)return;
  fatigue(dt)};
 IC['Écurie']=['........oo..','.......obbo.','......obbbeo','.....opbbbbb','.....opbboo.','....opbbbo..','.obbbbbbbo..','obbbbbbbbo..','opbbbbbbbo..','.obo...obo..','.opo...opo..'];
 const draw8=draw;draw=function(){draw8();if(room||cw<20||ch<20)return;
+ const enclos=(x,y)=>s.plant?.[x+','+y]==='p'||s.map[x+','+y]?.t==='stable';
  for(const[k,v]of Object.entries(s.plant||{}))if(v==='p'&&!s.map[k]){const[x,y]=xy(k),X=ox+x*S,Y=oy+y*S,u=S/10;box(X,Y,S+.5,S+.5,'#8fbf55');
-  for(const d of[.2,.8]){box(X,Y+S*d,S,u*.8,'#8a5a2e');box(X+S*d,Y,u*.8,S,'#8a5a2e')}}
+  if(!enclos(x,y-1))box(X,Y,S,u,'#8a5a2e');if(!enclos(x,y+1))box(X,Y+S-u,S,u,'#8a5a2e');if(!enclos(x-1,y))box(X,Y,u,S,'#8a5a2e');if(!enclos(x+1,y))box(X+S-u,Y,u,S,'#8a5a2e')}
  for(const[k,c]of Object.entries(s.map)){if(c.t!=='stable')continue;ecurie(c);const[x,y]=xy(k),[mx,my]=mid(x,y),u=S/16;
-  c.chevaux.forEach((h,i)=>{if(s.cr.some(w=>w.cheval===k+'#'+i))return;const q=u*(.4+.12*h.repas);IC['Écurie'].forEach((r,j)=>{for(let n=0;n<12;n++)if(r[n]!=='.')box(mx-S*.7+i*S*.5+n*q,my+S*.6-(11-j)*q,q+.4,q+.4,PAL[r[n]])})});
+  const vus=new Set([k]),cases=[k];for(const q of cases){const[a,b]=xy(q);for(const[dx,dy]of D){const n=(a+dx)+','+(b+dy);if(!vus.has(n)&&s.plant?.[n]==='p'){vus.add(n);cases.push(n)}}}cases.shift();
+  c.chevaux.forEach((h,i)=>{const w=s.cr.find(w=>w.cheval===k+'#'+i);if(w&&!(w.dort>0))return;const[hx,hy]=cases.length?mid(...xy(cases[(i*3+1)%cases.length])):[mx,my],z=u*(.4+.12*h.repas);
+   IC['Écurie'].forEach((r,j)=>{for(let n=0;n<12;n++)if(r[n]!=='.')box(hx-z*6+n*z,hy-z*6+j*z,z+.4,z+.4,PAL[r[n]])})});
   const txt=!c.chevaux.length?'pré ?':c.chevaux.map(h=>h.repas<REPAS?h.repas+'/'+REPAS:'✓').join(' ');
   g.font=`700 ${S*.4}px monospace`;g.textAlign='center';g.fillStyle='#000';g.fillText(txt,mx+1,my+S*.9+1);g.fillStyle='#fff';g.fillText(txt,mx,my+S*.9)}};
 /* une seule écurie */

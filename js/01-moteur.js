@@ -27,8 +27,9 @@ rot:{n:'Tourner',i:'🔄',help:'Touche un bâtiment ou un chemin pour changer sa
 move:{n:'Déplacer',i:'✋',help:'Touche un élément, puis sa nouvelle place.'},
 build:{n:'Bâtiments',i:'🏠'},close:{n:'Fermer',i:'🧹'},
 up:{n:'Transport',i:'➡️'},del:{n:'Retirer',i:'🧹',help:'Touche ou glisse pour retirer.'}};
-const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','rot','move','del'],EXIT=[5,5];
-const WS={house:{in:['orge','eau'],rows:[2,7],out:'malt',tools:['belt','soak','germ','kiln','rot','move','del']},brew:{in:['malt','eau','houblon','levure'],rows:[1,3,6,8],out:'biere',tools:['belt','mill','mash','boil','ferm','rot','move','del']},torr:{in:['malt'],rows:[4],out:'ambre',tools:['roast','del']},brewA:{in:['ambre','eau','houblon','levure'],rows:[1,3,6,8],out:'ambree',tools:['millA','mash','boil','fermA','del']}};
+const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','rot','move','del'],EXIT=[5,3];
+const WS={house:{in:['orge','eau'],rows:[1,4],out:'malt',tools:['belt','soak','germ','kiln','rot','move','del']},brew:{in:['malt','eau','houblon','levure'],rows:[0,1,4,5],out:'biere',tools:['belt','mill','mash','boil','ferm','rot','move','del']},torr:{in:['malt'],rows:[2],out:'ambre',tools:['roast','del']},brewA:{in:['ambre','eau','houblon','levure'],rows:[0,1,4,5],out:'ambree',tools:['millA','mash','boil','fermA','del']}};
+const maxStock=h=>10*(h.autres?.length||1);
 const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
 let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{map:{},malt:0};s.beer=s.beer||0;
@@ -40,7 +41,7 @@ function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bo
 const order=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 let room=null,tool='none',time=0;
-const W=()=>room?6:20,H=()=>room?10:42,grid=()=>room?room.g:s.map;
+const W=()=>room?6:20,H=()=>room?6:42,grid=()=>room?room.g:s.map;
 /* un paysage par terrain : 0 départ, 1 plaine à l'est, 2 houblonnière au sud, 3 étang */
 const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<42&&(s.own||[0]).includes(zoneDe(x,y))&&terre(x,y);
 const lisse=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -65,7 +66,7 @@ const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!riv
 const make=(t,d)=>{const c={t,d,p:0,q:[],item:null,out:null};if(WS[t]){c.g={};c.buf=Object.fromEntries(WS[t].in.map(i=>[i,0]));c.stock=0;c.level=1;c.workers=[]}return c};
 const say=t=>$('help').textContent=t;
 function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').hidden=!room;
- $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/10`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
+ $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/${maxStock(room)}`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
 let menu=false,ask=null;
 function nav(){const list=(room?WS[room.t].tools:OUT).filter(k=>!['belt','del','rot','move'].includes(k));$('nav').innerHTML='';
  const quick=room?['build','up']:['build','up'];
@@ -84,7 +85,7 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
  hud();nav();say(!h?'Malterie : orge + eau. Brasserie : malt, eau, houblon, levure.':h.t=='house'?'Les ouvriers transportent automatiquement l’orge, l’eau et le malt entre les machines.':'Les ouvriers approvisionnent automatiquement les machines et évacuent les tonneaux.')}
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
- if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=5)return false;h.stock++;compter('p',item);return true}}
+ if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=maxStock(h))return false;h.stock++;compter('p',item);return true}}
  else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree'&&!(item=='ambre'&&s.tav))return false;s[item=='malt'||item=='ambre'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
@@ -132,7 +133,7 @@ function sourceAvailable(h,src){
  const c=h.g[src.key];return c&&c.out===src.item?(c.outQty||1):0;
 }
 function destCapacity(h,dst,item){
- if(dst.type==='stock')return Math.max(0,10-h.stock);
+ if(dst.type==='stock')return Math.max(0,maxStock(h)-h.stock);
  const c=h.g[dst.key];return c?Math.max(0,3-c.q.filter(v=>v===item).length):0;
 }
 function buildTransportChoices(h,w){
@@ -150,7 +151,7 @@ function buildTransportChoices(h,w){
   const [x,y]=key.split(',').map(Number);
   for(const item of T[c.t].in)destinations.push({type:'machine',key,item,x,y});
  }
- if(h.stock<10)destinations.push({type:'stock',key:'stock',item:WS[h.t].out,x:EXIT[0],y:EXIT[1]});
+ if(h.stock<maxStock(h))destinations.push({type:'stock',key:'stock',item:WS[h.t].out,x:EXIT[0],y:EXIT[1]});
  const reservedSources=new Set(),reservedDests=new Set();
  for(const other of h.workers)if(other.task){
   if(other.task.source.type!=='buffer')reservedSources.add(other.task.source.key);
@@ -202,7 +203,7 @@ function takeFromSource(h,src,limit){
  return qty;
 }
 function deliverToDestination(h,dst,item,qty){
- if(dst.type==='stock'){const n=Math.min(qty,10-h.stock);h.stock+=n;compter('p',WS[h.t].out,n);return n}
+ if(dst.type==='stock'){const n=Math.min(qty,maxStock(h)-h.stock);h.stock+=n;compter('p',WS[h.t].out,n);return n}
  const c=h.g[dst.key];if(!c)return 0;
  const n=Math.min(qty,3-c.q.filter(v=>v===item).length);
  for(let i=0;i<n;i++)c.q.push(item);

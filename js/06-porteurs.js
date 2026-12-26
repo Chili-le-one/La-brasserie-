@@ -40,18 +40,19 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
  for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&c.besoin>0&&!c.pause){ecurie(c);for(const item of['orge','eau']){
   const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<c.besoin)dst.push({k,item,fill})}}
- for(const item of['malt','biere','ambree','ambre'])if(!(reste>0&&item===voulu)&&(item!=='ambre'||s.tav)&&(!s.tav||place(item)>others.filter(o=>o.job.dst==='depot').length*L.cap))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
+ for(const item of['malt','biere','ambree','ambre'])if(!(!s.nt&&reste>0&&item===voulu)&&(item!=='ambre'||s.tav)&&(!s.tav||place(item)>others.filter(o=>o.job.dst==='depot').length*L.cap))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
  const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
  for(const[i,n]of Object.entries(s.depot||{})){const libre=n-others.filter(o=>!o.carry&&o.job.src==='depot'&&o.job.item===i).length*L.cap;
-  if(!w.carry&&s.envoi?.[i]&&libre>0)src.push({k:'depot',item:i})}
+  if(!w.carry&&(w.tav||!s.nt&&s.envoi?.[i])&&libre>0)src.push({k:'depot',item:i})}
+ if(w.tav&&!w.carry){for(let n=src.length;n--;)if(src[n].k!=='depot')src.splice(n,1)}
  let best=null;
  for(const a of src){const p1=a.k?route(here(w),access(a.k)):[];if(!p1)continue;const at=p1.at(-1)||here(w);
   for(const b of a.lot?[{k:a.lot.dst,item:a.lot.item,fill:0}].filter(b=>w.tav?b.k==='taverne':!s.nt||b.k!=='taverne'):cibles){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
    const score=p1.length+p2.length+b.fill*4+rang(b)*1000-attente(a.k)-attente(b.k)-(s.prio&&(a.k===s.prio||b.k===s.prio)?5000:0);if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2,at,lot:a.lot}}}
  if(!best)return;w.job={src:best.src,dst:best.dst,item:best.item,lot:best.lot};
  /* long trajet : on dépose à un relais situé en chemin, un autre porteur finira */
- if(!best.lot&&best.p2.length>6&&(!w.tav||s.nt>1)){let court=best.p2.length+4;for(const[k,c]of relais){if(c.lots.reduce((t,l)=>t+l.qty,0)>=24)continue;
+ if(!best.lot&&best.p2.length>6&&!w.tav){let court=best.p2.length+4;for(const[k,c]of relais){if(c.lots.reduce((t,l)=>t+l.qty,0)>=24)continue;
    const q1=route(best.at,access(k));if(!q1||q1.length>=best.p2.length)continue;const q2=route(q1.at(-1)||best.at,access(best.dst));
    if(q2&&q2.length<best.p2.length&&q1.length+q2.length<=court){court=q1.length+q2.length;w.job.via=k;if(w.carry)best.p2=q1}}}
  w.path=w.carry?best.p2:best.p1}
@@ -79,8 +80,8 @@ function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.lengt
  atteler(start);
  s.nt??=0;
  while(s.cr.filter(w=>w.tav).length<s.nt){const[x,y]=xy(start[0]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0,tav:1})}
- if(s.tav){s.tavDebut??=s.step;const d=Math.min(3,Math.floor((s.step-s.tavDebut)/3));if(d>(s.dons||0)){s.dons=d;save();say('La taverne t’envoie un ouvrier de plus !')}}
- while(s.cr.filter(w=>!w.cheval&&!w.tav).length<L.nb+(s.dons||0)){const[x,y]=xy(start[s.cr.length%start.length]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0})}
+ if(s.tav){s.tavDebut??=s.step;const d=Math.min(3,Math.floor((s.step-s.tavDebut)/3));}
+ while(s.cr.filter(w=>!w.cheval&&!w.tav).length<L.nb){const[x,y]=xy(start[s.cr.length%start.length]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0})}
  for(const w of s.cr){
   if(!path(here(w))){const[x,y]=xy(start[0]);w.x=x+.5;w.y=y+.5;w.path=[];w.job=null}
   if(!w.job){if((w.repos-=dt)>0)continue;plan(w);if(!w.job){w.repos=.4;continue}}
@@ -100,7 +101,7 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
 const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];
  s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;if(w.tav){PAL.t='#6a2f7a';PAL.T='#a45ab5'}else{PAL.t='#3f6f9e';PAL.T='#5d93c4'}
-  cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,bouge(w)?Math.floor(w.anim/1.6)%2:0)})}
+  if(!w.dort)cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,bouge(w)?Math.floor(w.anim/1.6)%2:0)})}
 const link=(c,i)=>c.l=(c.l||0)|1<<i;
 for(const[k,c]of Object.entries(s.map))if(c.t==='belt'&&c.l==null){const[x,y]=xy(k),o=s.map[(x+D[c.d][0])+','+(y+D[c.d][1])];if(o?.t==='belt'){link(c,c.d);link(o,(c.d+2)%4)}}
 const PAL={o:'#2a170c',h:'#d9a441',H:'#f2c96a',s:'#f0c092',e:'#2a170c',t:'#3f6f9e',T:'#5d93c4',b:'#7a4a28',p:'#5b4636',w:'#8a5a2e',W:'#c08a4c',g:'#8d8d88'};

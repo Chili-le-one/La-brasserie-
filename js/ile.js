@@ -82,11 +82,13 @@ document.head.insertAdjacentHTML('beforeend','<style>#zones{display:none!importa
 bgCle='';hud();
 
 /* ===== Pont cassé : au sud du terrain de départ, c’est le seul passage ===== */
-let CASSE=null;const chercherPont=()=>{for(let y=14;y<41&&!CASSE;y++)for(let x=1;x<19;x++)if(river(x,y)&&!river(x-1,y)&&!river(x+1,y)){CASSE=[x,y];break}return CASSE};
-const pontLibre=pont;pont=function(x,y){if(y<14||!chercherPont())return pontLibre(x,y);return s.pont&&x===CASSE[0]&&y===CASSE[1]?'h':null};
+let CASSE=null;const chercherPont=()=>{for(const y of[10,9,11,8,12])for(let x=1;!CASSE&&x<9;x++)if(river(x,y)&&!river(x-1,y)&&!river(x+1,y)){CASSE=[x,y];break}return CASSE};
+const pontLibre=pont;pont=function(x,y){const o=pontLibre(x,y),z=zoneDe(x,y);chercherPont();
+ if(z===0)return s.pont&&CASSE&&x===CASSE[0]&&y===CASSE[1]?'h':null;
+ if(!o)return null;return Object.keys(s.map).some(k=>{const[a,b]=xy(k);return k!==x+','+y&&zoneDe(a,b)===z&&river(a,b)})?null:o};
 let viseP=0;const tapP=tap;tap=function(x,y){if(!room&&!s.pont&&chercherPont()&&x===CASSE[0]&&y===CASSE[1]&&s.own.includes(zoneDe(x,y))){
-  if(Date.now()-viseP>4000){viseP=Date.now();return say('Pont cassé : 500 pièces pour le réparer. Retouche-le.')}
-  if(s.coins<500)return say('Il faut 500 pièces.');s.coins-=500;s.pont=1;bgCle='';hud();save();return say('Pont réparé : trace ton chemin dessus.')}return tapP(x,y)};
+  if(Date.now()-viseP>4000){viseP=Date.now();return say('Pont cassé : 150 pièces pour le réparer. Retouche-le.')}
+  if(s.coins<150)return say('Il faut 150 pièces.');s.coins-=150;s.pont=1;bgCle='';hud();save();return}return tapP(x,y)};
 const drawB=draw;draw=function(){drawB();if(room||cw<20||ch<20||!chercherPont()||s.map[CASSE+''])return;const[x,y]=CASSE,X=ox+x*S,Y=oy+y*S,u=S/10;
  for(const d of s.pont?[0,2,4,6,8]:[0,1.6,7,8.4])box(X+d*u,Y+u*2.5,u*(s.pont?1.8:1.3),u*5,'#8a5a2e');
  box(X,Y+u*2,S,u*.8,s.pont?'#5b3a20':'#0000');if(!s.pont){box(X+u*3.6,Y+u*6,u*2,u,'#5b3a20');g.font=`700 ${S*.6}px monospace`;g.textAlign='center';g.fillStyle='#ffd23f';g.fillText('!',X+S/2,Y+u*3)}};
