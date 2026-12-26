@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.18.0
+- Appui court sur un bâtiment : Priorité, Pause, Entrer
+- Les porteurs passent aussi par les bâtiments qui attendent depuis longtemps
+- Recherche d’itinéraire et montagnes moins lourdes à calculer
+- Personnages immobiles à l’arrêt ; plus de chemin sur les champs
+
 ## 0.17.0
 - Porteurs de taverne (violets, 200 pièces, 3 au maximum)
 - Relais (120 pièces) pour couper les longs trajets
