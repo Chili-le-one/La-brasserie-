@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.24.0
+- Ports : voyage vers l’île des neiges et l’île volcanique (à débloquer dans Technos)
+
 ## 0.23.0
 - Pont cassé dès le début : le réparer débloque la taverne ; un seul pont par terrain
 - Chevaux un par un, gardés au pré ; clôture sur le contour seulement
