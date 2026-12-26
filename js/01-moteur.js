@@ -60,7 +60,7 @@ const bank=(x,y)=>!river(x,y)&&(river(x-1,y)||river(x+1,y)||river(x,y-1)||river(
 const isHub=(x,y)=>x>=3&&x<5&&y>=6&&y<8;
 const isPort=(x,y)=>(x==EXIT[0]&&y==EXIT[1])||(x==0&&WS[room.t].rows.includes(y));
 const fits=(t,x,y)=>t=='farm'?field(x,y):t=='hop'?hops(x,y):t=='pump'?bank(x,y):true;
-const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!river(x,y)||tool==='belt'&&!!pont(x,y))&&!isHub(x,y)&&!(s.tav&&x===18&&y===10));
+const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!river(x,y)||tool==='belt'&&!!pont(x,y))&&!isHub(x,y)&&!(s.tav&&x===18&&y===10)&&!(tool==='belt'&&!room&&(s.plant?.[x+','+y]||field(x,y)||hops(x,y))));
 const make=(t,d)=>{const c={t,d,p:0,q:[],item:null,out:null};if(WS[t]){c.g={};c.buf=Object.fromEntries(WS[t].in.map(i=>[i,0]));c.stock=0;c.level=1;c.workers=[]}return c};
 const say=t=>$('help').textContent=t;
 function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').hidden=!room;

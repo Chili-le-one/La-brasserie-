@@ -2,7 +2,7 @@
 /* ===== Intérieur des ateliers : machines et ouvriers en pixel-art ===== */
 drawWorkers=function(w){for(const o of w.workers||[]){const n=o.path[0];let d=o.d??0;
  if(n){const dx=n[0]+.5-o.x,dy=n[1]+.5-o.y;d=o.d=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}
- cart(o.carry?.item,ox+o.x*S,oy+o.y*S,d,0,n?Math.floor(o.anim/1.6)%2:0)}};
+ cart(o.carry?.item,ox+o.x*S,oy+o.y*S,d,0,bouge(o)?Math.floor(o.anim/1.6)%2:0)}};
 const bld0=building;building=function(c,x,y){if(!room||!T[c.t].in)return bld0(c,x,y);
  const u=S/14,on=T[c.t].in.every(i=>c.q.includes(i))&&!(c.out&&c.outQty>=3),f=on?Math.floor(time*6)%3:0;
  const B=(X,Y,w,hh,col)=>box(x+X*u,y+Y*u,w*u+.4,hh*u+.4,col),O='#2a170c';

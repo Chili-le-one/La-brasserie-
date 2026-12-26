@@ -17,23 +17,28 @@ function upgrade(){if(room){const n=room.level||1,prix=[200,450,800,1400][n-1];i
 const xy=k=>k.split(',').map(Number),path=k=>s.map[k]?.t==='belt';
 function access(k){const cells=k==='depot'?['3,6','4,6','3,7','4,7']:k==='taverne'?['18,10']:[k],out=new Set();
  for(const c of cells){const[x,y]=xy(c);for(const[dx,dy]of D){const n=(x+dx)+','+(y+dy);if(path(n))out.add(n)}}return out}
-function route(from,goals){if(goals.has(from))return[];const prev={[from]:0},q=[from];
- for(const k of q){const[x,y]=xy(k);for(const[i,[dx,dy]]of D.entries()){const n=(x+dx)+','+(y+dy);if(n in prev||!path(n)||!(s.map[k]?.l&1<<i))continue;prev[n]=k;
-  if(goals.has(n)){const r=[];for(let a=n;a!==from;a=prev[a])r.unshift(a);return r}q.push(n)}}return null}
+const PARCOURS=new Map();
+function parcours(from){let p=PARCOURS.get(from);if(p)return p;const prev={[from]:0},q=[from];
+ for(const k of q){const[x,y]=xy(k);for(const[i,[dx,dy]]of D.entries()){const n=(x+dx)+','+(y+dy);if(n in prev||!path(n)||!(s.map[k]?.l&1<<i))continue;prev[n]=k;q.push(n)}}
+ PARCOURS.set(from,p={prev,q});return p}
+function route(from,goals){if(goals.has(from))return[];const{prev,q}=parcours(from),but=q.find(k=>k!==from&&goals.has(k));if(!but)return null;
+ const r=[];for(let a=but;a!==from;a=prev[a])r.unshift(a);return r}
+/* plus un bâtiment attend, plus il passe devant ; le prioritaire passe avant tout */
+const attente=k=>{const c=s.map[k];if(!c)return 0;const d=time-(c.vu??-99);return d<0?0:Math.min(40,d)};
 const here=w=>Math.floor(w.x)+','+Math.floor(w.y);
 const have=c=>!c?0:WS[c.t]?c.stock:c.n||0;
-function plan(w){const L=transport(w),others=s.cr.filter(o=>o!==w&&o.job),src=[],dst=[];
+function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!==w&&o.job),src=[],dst=[];
  if(w.carry)src.push({k:null,item:w.carry.item});
  else for(const[k,c]of Object.entries(s.map)){const free=have(c)-others.filter(o=>!o.carry&&o.job.src===k).length*L.cap;
   if(c.t!=='belt'&&free>0)src.push({k,item:WS[c.t]?WS[c.t].out:T[c.t].out})}
- for(const[k,c]of Object.entries(s.map))if(WS[c.t])for(const item of WS[c.t].in){
+ for(const[k,c]of Object.entries(s.map))if(WS[c.t]&&!c.pause)for(const item of WS[c.t].in){
   const fill=c.buf[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<12)dst.push({k,item,fill})}
  const relais=Object.entries(s.map).filter(([,c])=>c.t==='relais');
  for(const[k,c]of relais)(c.lots??=[]).forEach(l=>{if(l.de!==s.cr.indexOf(w)&&!others.some(o=>o.job.lot===l))src.push({k:w.carry?null:k,item:l.item,lot:l})});
  if(w.carry)src.splice(1);
  const enStock=relais.flatMap(([,c])=>c.lots),[voulu,nb]=order(),reste=s.tav&&access('taverne').size?nb-s.done-enStock.filter(l=>l.dst==='taverne'&&!others.some(o=>o.job.lot===l)).reduce((t,l)=>t+l.qty,0)-others.filter(o=>o.job.dst==='taverne').reduce((t,o)=>t+(o.carry?o.carry.qty:L.cap),0):0;
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
- for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&!c.adulte){ecurie(c);for(const item of['orge','eau']){
+ for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&!c.adulte&&!c.pause){ecurie(c);for(const item of['orge','eau']){
   const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<8)dst.push({k,item,fill})}}
  for(const item of['malt','biere','ambree'])if(!(reste>0&&item===voulu))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
@@ -41,7 +46,7 @@ function plan(w){const L=transport(w),others=s.cr.filter(o=>o!==w&&o.job),src=[]
  let best=null;
  for(const a of src){const p1=a.k?route(here(w),access(a.k)):[];if(!p1)continue;const at=p1.at(-1)||here(w);
   for(const b of a.lot?[{k:a.lot.dst,item:a.lot.item,fill:0}].filter(b=>w.tav?b.k==='taverne':!s.nt||b.k!=='taverne'):cibles){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
-   const score=p1.length+p2.length+b.fill*4+rang(b)*1000;if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2,at,lot:a.lot}}}
+   const score=p1.length+p2.length+b.fill*4+rang(b)*1000-attente(a.k)-attente(b.k)-(s.prio&&(a.k===s.prio||b.k===s.prio)?5000:0);if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2,at,lot:a.lot}}}
  if(!best)return;w.job={src:best.src,dst:best.dst,item:best.item,lot:best.lot};
  /* long trajet : on dépose à un relais situé en chemin, un autre porteur finira */
  if(!best.lot&&best.p2.length>6&&(!w.tav||s.nt>1)){let court=best.p2.length+4;for(const[k,c]of relais){if(c.lots.reduce((t,l)=>t+l.qty,0)>=24)continue;
@@ -54,6 +59,7 @@ function rang(b){const[voulu]=order();if(b.item===voulu&&b.k===(s.tav?'taverne':
  const c=s.map[b.k];return c&&WS[c.t]&&utiles.has(WS[c.t].out)?1:2}
 function arrive(w){const j=w.job,L=transport(w),goal=w.carry?j.via||j.dst:j.src;
  if(!access(goal).has(here(w))){w.job=null;return}
+ if(s.map[goal])s.map[goal].vu=time;
  if(!w.carry){const c=s.map[j.src];let qty;
   if(j.lot){const i=c?.lots?.indexOf(j.lot)??-1;if(i<0){w.job=null;return}qty=Math.min(L.cap,j.lot.qty);j.lot.qty-=qty;if(j.lot.qty<=0)c.lots.splice(i,1);j.lot=null}
   else{qty=Math.min(L.cap,have(c));if(!qty){w.job=null;return}if(WS[c.t])c.stock-=qty;else c.n-=qty}
@@ -83,12 +89,14 @@ function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.lengt
 const step0=step;
 step=function(G,h,dt){if(h)return step0(G,h,dt);
  for(const[k,c]of Object.entries(G)){
+  if(c.pause)continue;
   if(WS[c.t])step0(c.g,c,dt);
   else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1}}}
  porters(dt)};
+const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];
  s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;if(w.tav){PAL.t='#6a2f7a';PAL.T='#a45ab5'}else{PAL.t='#3f6f9e';PAL.T='#5d93c4'}
-  cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,w.path.length?Math.floor(w.anim/1.6)%2:0)})}
+  cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,bouge(w)?Math.floor(w.anim/1.6)%2:0)})}
 const link=(c,i)=>c.l=(c.l||0)|1<<i;
 for(const[k,c]of Object.entries(s.map))if(c.t==='belt'&&c.l==null){const[x,y]=xy(k),o=s.map[(x+D[c.d][0])+','+(y+D[c.d][1])];if(o?.t==='belt'){link(c,c.d);link(o,(c.d+2)%4)}}
 const PAL={o:'#2a170c',h:'#d9a441',H:'#f2c96a',s:'#f0c092',e:'#2a170c',t:'#3f6f9e',T:'#5d93c4',b:'#7a4a28',p:'#5b4636',w:'#8a5a2e',W:'#c08a4c',g:'#8d8d88'};
