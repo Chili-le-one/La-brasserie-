@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.22.0
+- Ateliers plus étroits, avec 2e et 3e étages à acheter
+- Pont cassé à réparer : seul passage de la rivière au sud du départ
+- La taverne offre un ouvrier toutes les 3 commandes (3 au maximum)
+
 ## 0.21.0
 - Entrepôt : coffres, silos à grain et caves à bière limitent le stockage ; malt ambré affiché
 - Une écurie par terrain ; les chevaux font des pauses (deux technologies pour les espacer)
