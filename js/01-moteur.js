@@ -23,18 +23,19 @@ millA:{n:'Concasseur',i:'⚙️',c:'#7b7468',t:1.2,in:['ambre'],out:'concasse',h
 fermA:{n:'Fermenteur',i:'🛢️',c:'#8a4a2a',t:4,in:['houblonne','levure'],out:'ambree',help:'Moût houblonné + levure → bière ambrée.'},
 stable:{n:'Écurie',i:'🏠',c:'#9a7a46',t:Infinity,help:'Clôture un pré qui la touche : 4 cases par cheval. Chaque poulain prend un repas (orge et eau) par jour pendant 3 jours.'},
 relais:{n:'Relais',i:'relais',c:'#8a6a42',t:Infinity,help:'Les porteurs y déposent leur charge sur les longs trajets, un autre la reprend. À poser au bord d’un chemin.'},
+port:{n:'Port',i:'port',c:'#2f6f8f',t:Infinity,help:'À poser sur la côte. Touche-le pour changer d’île.'},
 rot:{n:'Tourner',i:'🔄',help:'Touche un bâtiment ou un chemin pour changer sa sortie.'},
 move:{n:'Déplacer',i:'✋',help:'Touche un élément, puis sa nouvelle place.'},
 build:{n:'Bâtiments',i:'🏠'},close:{n:'Fermer',i:'🧹'},
 up:{n:'Transport',i:'➡️'},del:{n:'Retirer',i:'🧹',help:'Touche ou glisse pour retirer.'}};
-const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','rot','move','del'],EXIT=[5,3];
+const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','port','rot','move','del'],EXIT=[5,3];
 const WS={house:{in:['orge','eau'],rows:[1,4],out:'malt',tools:['belt','soak','germ','kiln','rot','move','del']},brew:{in:['malt','eau','houblon','levure'],rows:[0,1,4,5],out:'biere',tools:['belt','mill','mash','boil','ferm','rot','move','del']},torr:{in:['malt'],rows:[2],out:'ambre',tools:['roast','del']},brewA:{in:['ambre','eau','houblon','levure'],rows:[0,1,4,5],out:'ambree',tools:['millA','mash','boil','fermA','del']}};
 const maxStock=h=>10*(h.autres?.length||1);
 const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
 let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||{map:{},malt:0};s.beer=s.beer||0;
 s.coins??=300;s.step??=0;s.done??=0;
-const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux de bière ambrée',malt:'sacs de malt',biere:'tonneaux de bière blonde'};
+const COST={farm:10,pump:10,hop:15,yeast:15,house:50,brew:100,torr:200,brewA:450,stable:500,relais:120,port:1000},NAME={ambre:'sacs de malt ambré',ambree:'tonneaux de bière ambrée',malt:'sacs de malt',biere:'tonneaux de bière blonde'};
 function commandeTav(i){const base=[['malt',10],['biere',6],['malt',16],['biere',10]];return base[i]||(s.amb&&i%3==2?['ambree',i+2]:i%2?['biere',8+i*2]:['malt',10+i*4])}
 function compter(t,item,n=1){const j=Math.floor((s.heure||0)/240);if(s.stats?.jour!==j)s.stats={jour:j,p:{},c:{},hier:s.stats?.jour===j-1?{p:s.stats.p,c:s.stats.c}:{p:{},c:{}}};s.stats[t][item]=(s.stats[t][item]||0)+n}
 function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bonus=30+s.step*10;s.coins+=bonus;s.step++;s.done=0;const[a,b]=order();say(`Commande livrée, ${bonus} pièces de prime ! Nouvelle commande : ${b} ${NAME[a]}.`)}
@@ -303,7 +304,7 @@ coin:[['c','#a97514',0,0,4.2],['c','#f2c33c',0,0,3.3],['r','#a97514',-.5,-2,1,4]
 '🧹':[['p',R_,-4,-3,-3,-4,4,3,3,4],['p',R_,3,-4,4,-3,-3,4,-4,3]],
 '✋':[['p',K_,0,-5,2,-2,-2,-2],['p',K_,0,5,2,2,-2,2],['p',K_,-5,0,-2,-2,-2,2],['p',K_,5,0,2,-2,2,2],['r',K_,-.6,-3,1.2,6],['r',K_,-3,-.6,6,1.2]],
 '🔄':[['c',K_,0,0,3.8],['c',C_,0,0,2.3],['r',C_,0,-5,5,4.5],['p',K_,1,-5,5,-1.5,1,-.5]]};
-ART.relais=barrel('#8a5a2e');
+ART.relais=barrel('#8a5a2e');ART.port=barrel('#2f6f8f');
 function art(k,x,y,z){const u=z/10;for(const[o,c,...a]of ART[k]){const q=a.map((v,i)=>o=='p'?(i%2?y:x)+v*u:v*u);if(o=='p')poly(c,...q);else if(o=='c')disc(x+q[0],y+q[1],q[2],c);else box(x+q[0],y+q[1],q[2],q[3],c,q[4]||0)}}
 const pics={};
 function pic(k){if(!pics[k]){const n=document.createElement('canvas');n.width=n.height=64;const old=g;g=n.getContext('2d');art(k,32,32,62);g=old;pics[k]=n.toDataURL()}return `<img src="${pics[k]}" width="24" height="24" alt="" style="vertical-align:middle">`}

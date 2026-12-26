@@ -9,7 +9,8 @@ brouettes:['Brouettes',3,'à acheter dans Transport','brassage'],lanternes:['Lan
 ecurie:['Écurie',8,'chevaux et charrettes','lanternes']};
 TAL.ration=['Ration riche',2,'chevaux : pauses plus rares','ecurie'];TAL.box=['Box confortable',3,'pauses encore plus rares','ration'];
 TAL.tpan=['Paniers de taverne',1,'porteurs de taverne : 3 unités'];TAL.tbrou=['Brouettes de taverne',2,'5 unités, plus rapides','tpan'];TAL.tchar=['Charrettes de taverne',3,'8 unités, sans écurie','tbrou'];
-const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box'],Taverne:['tpan','tbrou','tchar']};
+TAL.neiges=['Île des neiges',5,'un port permet d’y aller'];TAL.volcan=['Île volcanique',8,'deuxième île à explorer','neiges'];
+const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box'],Taverne:['tpan','tbrou','tchar'],Îles:['neiges','volcan']};
 function a(id){return!!s.tal[id]}
 const points=()=>s.step-Object.keys(s.tal).reduce((t,i)=>t+(s.tal[i]==='offert'?0:TAL[i]?.[1]||0),0);
 const BASE=LV.map(l=>[l.cap,l.v]);

@@ -13,6 +13,6 @@ let etape=-1;
 const hud3=hud;hud=function(){const neuf=!s.tav&&!!s.pont;if(neuf)reveler();hud3();
  if(neuf){const[a,b]=order();say(`Pont réparé ! La taverne, à l’est, commande ${b} ${NAME[a]}. L’entrepôt rachète ton surplus à bas prix.`)}
  else if(!s.tav&&!room&&s.step!==etape){etape=s.step;say(AIDE[Math.min(s.step,3)])}};
-const draw6=draw;draw=function(){draw6();if(room||!s.tav||cw<20||ch<20)return;
+const draw6=draw;draw=function(){draw6();if(room||s.ile||!s.tav||cw<20||ch<20)return;
  const x=ox+18.5*S,y=oy+10.6*S,u=S/7;if(poser('taverne',x,y-S*.1))return;tf(x,y-u*.6,u,{roof:'#8a4a9a',rd:'#67327a',w:11,chim:1,smoke:1,lantern:1,barrels:1});art(ICON.biere,x,y-S*1.35,S*.8)};
 hud();
