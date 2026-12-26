@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.15.0
+- Déplacement sur la carte avec un doigt
+- Bouton Retirer remplacé par un appui long puis Supprimer
+
 ## 0.14.0
 - Plus de champs imposés : orge et houblon se sèment sur la terre ferme
 - Champs regroupés plus productifs (2×2 : +25 %, 3×3 : +50 %)
