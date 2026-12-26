@@ -27,7 +27,7 @@ rot:{n:'Tourner',i:'🔄',help:'Touche un bâtiment ou un chemin pour changer sa
 move:{n:'Déplacer',i:'✋',help:'Touche un élément, puis sa nouvelle place.'},
 build:{n:'Bâtiments',i:'🏠'},close:{n:'Fermer',i:'🧹'},
 up:{n:'Transport',i:'➡️'},del:{n:'Retirer',i:'🧹',help:'Touche ou glisse pour retirer.'}};
-const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','rot','move','del'],EXIT=[7,5];
+const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','rot','move','del'],EXIT=[5,5];
 const WS={house:{in:['orge','eau'],rows:[2,7],out:'malt',tools:['belt','soak','germ','kiln','rot','move','del']},brew:{in:['malt','eau','houblon','levure'],rows:[1,3,6,8],out:'biere',tools:['belt','mill','mash','boil','ferm','rot','move','del']},torr:{in:['malt'],rows:[4],out:'ambre',tools:['roast','del']},brewA:{in:['ambre','eau','houblon','levure'],rows:[1,3,6,8],out:'ambree',tools:['millA','mash','boil','fermA','del']}};
 const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
@@ -40,7 +40,7 @@ function livrer(item){const[w,n]=order();if(item!==w||++s.done<n)return;const bo
 const order=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 let room=null,tool='none',time=0;
-const W=()=>room?8:20,H=()=>room?10:42,grid=()=>room?room.g:s.map;
+const W=()=>room?6:20,H=()=>room?10:42,grid=()=>room?room.g:s.map;
 /* un paysage par terrain : 0 départ, 1 plaine à l'est, 2 houblonnière au sud, 3 étang */
 const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<42&&(s.own||[0]).includes(zoneDe(x,y))&&terre(x,y);
 const lisse=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};

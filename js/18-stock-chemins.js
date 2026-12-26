@@ -147,3 +147,14 @@ menuStats=function(){panneau('Statistiques');compter('p','malt',0);const{p,c}=s.
 /* dans un atelier, le titre laisse la place au bouton de sortie */
 const hudT=hud;hud=function(){hudT();$('title').style.display=room?'none':''};
 nav();
+
+/* ===== Étages : 3 au maximum ===== */
+const PRIX_ETAGE=[400,900];
+for(const c of Object.values(s.map))if(c.g){for(const f of[c,...(c.autres||[]).filter(Boolean)])for(const k of Object.keys(f.g))if(+k.split(',')[0]>=6)delete f.g[k];c.e??=0;c.autres??=[]}
+function allerEtage(i){const c=room;c.autres??=[];c.e??=0;if(i===c.e)return;c.autres[c.e]={g:c.g,workers:c.workers};const f=c.autres[i];c.g=f.g;c.workers=f.workers;c.autres[i]=null;c.e=i;sel=null;ensureWorkers(c);nav();save()}
+const navE=nav;nav=function(){navE();if(!room)return;const c=room;c.autres??=[];c.e??=0;const n=c.autres.length||1;
+ const ajout=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;$('nav').appendChild(b)};
+ if(n>1)ajout(`Étage ${c.e+1}/${n} ⇅`,()=>allerEtage((c.e+1)%n));
+ if(n<3)ajout(`+ Étage · ${PRIX_ETAGE[n-1]}`,()=>{const prix=PRIX_ETAGE[n-1];if(s.coins<prix)return say(`Il faut ${prix} pièces.`);s.coins-=prix;
+  if(c.autres.length<1)c.autres=[null];c.autres.push({g:{},workers:[]});allerEtage(c.autres.length-1);hud();say('Nouvel étage : installe tes machines.')})};
+nav();
