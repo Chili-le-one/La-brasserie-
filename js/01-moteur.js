@@ -344,32 +344,40 @@ const point=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.cli
 /* appui long : un bouton Supprimer apparaît à droite ; toucher ailleurs le fait disparaître */
 const sup=document.createElement('button');sup.textContent='Supprimer';sup.hidden=true;document.body.appendChild(sup);
 sup.style.cssText='position:fixed;z-index:20;padding:10px 12px;font:inherit;font-size:14px;background:#c0392b;color:#fff;border:3px solid #2a1c0e;width:auto';
-let cible=null,ignore=false;
-function fermerSup(){const ouvert=!sup.hidden;sup.hidden=true;cible=null;ask=null;return ouvert}
+let cible=null,ignore=false,peint=false,depuis=0;const choix=new Set();
+const effacable=(x,y)=>{const k=x+','+y,c=grid()[k];return c?c.t=='belt'&&!c.fix:!room&&!!s.plant?.[k]};
+function choisir(x,y){if(!effacable(x,y))return;choix.add(x+','+y);ouvrirSup(x,y);sup.textContent='Supprimer ('+choix.size+')';ouvrirSup(x,y)}
+function fermerSup(){const ouvert=!sup.hidden;sup.hidden=true;sup.textContent='Supprimer';choix.clear();cible=null;ask=null;return ouvert}
 function ouvrirSup(x,y){const r=cv.getBoundingClientRect();cible=[x,y];sup.hidden=false;
  const gauche=r.left+ox+(x+1)*S+6,l=sup.offsetWidth;
  sup.style.left=(gauche+l>innerWidth-4?r.left+ox+x*S-l-6:gauche)+'px';sup.style.top=(r.top+oy+(y+.5)*S-sup.offsetHeight/2)+'px'}
-sup.onclick=()=>{if(!cible)return;const[x,y]=cible,k=x+','+y,avant=tool;tool='del';tap(x,y);tool=avant;save();
+sup.onclick=()=>{if(choix.size){const avant=tool;tool='del';for(const k of choix)tap(...xy(k));tool=avant;save();say('Sélection supprimée.');return fermerSup()}
+ if(!cible)return;const[x,y]=cible,k=x+','+y,avant=tool;tool='del';tap(x,y);tool=avant;save();
  if(!grid()[k]&&!(!room&&s.plant?.[k]))fermerSup()};
 $('nav').addEventListener('pointerdown',fermerSup);
-cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);first=last=cell(e);start=pt=point(e);moved=false;ignore=fermerSup();
+cv.onpointerdown=e=>{if(id!==null)return;id=e.pointerId;cv.setPointerCapture(id);first=last=cell(e);start=pt=point(e);moved=false;peint=false;depuis=Date.now();
+ if(choix.size&&effacable(...first)){peint=true;ignore=true;choisir(...first);return}
+ ignore=fermerSup();
  const k=first+'',c=grid()[k],trace=tool=='belt'||tool=='sorge'||tool=='shoublon';
  const bat=c&&c.t!='belt',autre=!trace&&(c&&!c.fix||!c&&!room&&s.plant?.[k]);
- if(bat||autre)timer=setTimeout(()=>{sel=null;menu=false;nav();navigator.vibrate&&navigator.vibrate(30);ouvrirSup(...first);
-  if(bat){hold=k;say('Glisse pour le déplacer, ou touche Supprimer.')}else{ignore=true;say('Touche Supprimer pour le retirer.')}},350)};
+ if(bat||autre)timer=setTimeout(()=>{sel=null;menu=false;nav();navigator.vibrate&&navigator.vibrate(30);if(bat){hold=k;ouvrirSup(...first);say('Glisse pour le déplacer, ou touche Supprimer.')}else{peint=ignore=true;choisir(...first);say('Glisse sur d’autres chemins ou champs pour les ajouter.')}},350)};
 cv.onpointermove=e=>{if(e.pointerId!==id)return;const avant=pt;pt=point(e);
  const loin=Math.hypot(pt[0]-start[0],pt[1]-start[1])>10;
  if(hold){if(loin){sup.hidden=true;moved=true}return}
+ if(peint){const c=cell(e);let[x,y]=last;while(x!==c[0]||y!==c[1]){if(x!==c[0])x+=Math.sign(c[0]-x);else y+=Math.sign(c[1]-y);choisir(x,y)}last=c;return}
  if(loin&&!moved){moved=true;clearTimeout(timer)}
  if(!moved)return;
  if(tool=='belt'||tool=='sorge'||tool=='shoublon'){const c=cell(e);if(c+''!=last+''){drag(last,c);last=c}}
  else if(!room){panx+=pt[0]-avant[0];pany+=pt[1]-avant[1]}};
 cv.onpointerup=e=>{if(e.pointerId!==id)return;id=null;clearTimeout(timer);
  if(hold){const G=grid(),[x,y]=cell(e),k=x+','+y,c=G[hold];if(k!=hold&&moved){if(free(x,y)&&(!G[k]||G[k].t=='belt')&&fits(c.t,x,y)){G[k]=c;delete G[hold];fermerSup();say('Bâtiment déplacé.')}else say('Impossible de le poser ici.')}hold=null}
- else if(!moved&&!ignore)tap(...first);save()};
+ else if(!moved&&!ignore){const p=point(e),pose=!room&&COST[tool]&&tool!='belt';
+  if(!pose)tap(...first);
+  else if(Math.hypot(p[0]-start[0],p[1]-start[1])<=10&&Date.now()-depuis<300){const k=first+'',libre=!s.map[k]||s.map[k].t=='belt';tap(...first);if(libre&&s.map[k]?.t===tool){tool='none';nav()}}}
+ save()};
 cv.onpointercancel=()=>{clearTimeout(timer);hold=null;id=null};
 cv.oncontextmenu=e=>e.preventDefault();
-function ghost(){if(!hold)return;const c=grid()[hold],x=Math.floor((pt[0]-ox)/S),y=Math.floor((pt[1]-oy)/S),k=x+','+y,ok=k==hold||(free(x,y)&&(!grid()[k]||grid()[k].t=='belt')&&fits(c.t,x,y));
+function ghost(){for(const k of choix){const[x,y]=xy(k);g.fillStyle='#e0302066';g.fillRect(ox+x*S,oy+y*S,S,S)}if(!hold)return;const c=grid()[hold],x=Math.floor((pt[0]-ox)/S),y=Math.floor((pt[1]-oy)/S),k=x+','+y,ok=k==hold||(free(x,y)&&(!grid()[k]||grid()[k].t=='belt')&&fits(c.t,x,y));
  g.fillStyle=ok?'#fff6':'#e0302066';g.fillRect(ox+x*S,oy+y*S,S,S);g.globalAlpha=.55;building(c,pt[0],pt[1]-S*.6);g.globalAlpha=1}
 enter(null);
 {const[a,b]=order();say(`La taverne demande ${b-s.done} ${NAME[a]}. Livre-les à l’entrepôt.`)}
