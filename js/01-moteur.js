@@ -84,7 +84,7 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
  if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=5)return false;h.stock++;return true}}
- else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree')return false;s[item=='malt'?'malt':'beer']++;s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
+ else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree')return false;s[item=='malt'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
  if(WS[c.t]){if(c.buf[item]===undefined)return false;if(c.buf[item]<8)c.buf[item]++;if(room==c)hud();return true}

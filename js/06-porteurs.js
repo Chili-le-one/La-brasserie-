@@ -43,6 +43,8 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  for(const item of['malt','biere','ambree'])if(!(reste>0&&item===voulu))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
  const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
+ for(const[i,n]of Object.entries(s.depot||{})){const libre=n-others.filter(o=>!o.carry&&o.job.src==='depot'&&o.job.item===i).length*L.cap;
+  if(!w.carry&&s.envoi?.[i]&&libre>0)src.push({k:'depot',item:i})}
  let best=null;
  for(const a of src){const p1=a.k?route(here(w),access(a.k)):[];if(!p1)continue;const at=p1.at(-1)||here(w);
   for(const b of a.lot?[{k:a.lot.dst,item:a.lot.item,fill:0}].filter(b=>w.tav?b.k==='taverne':!s.nt||b.k!=='taverne'):cibles){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
@@ -62,6 +64,7 @@ function arrive(w){const j=w.job,L=transport(w),goal=w.carry?j.via||j.dst:j.src;
  if(s.map[goal])s.map[goal].vu=time;
  if(!w.carry){const c=s.map[j.src];let qty;
   if(j.lot){const i=c?.lots?.indexOf(j.lot)??-1;if(i<0){w.job=null;return}qty=Math.min(L.cap,j.lot.qty);j.lot.qty-=qty;if(j.lot.qty<=0)c.lots.splice(i,1);j.lot=null}
+  else if(j.src==='depot'){qty=Math.min(L.cap,s.depot?.[j.item]||0);if(!qty){w.job=null;return}s.depot[j.item]-=qty}
   else{qty=Math.min(L.cap,have(c));if(!qty){w.job=null;return}if(WS[c.t])c.stock-=qty;else c.n-=qty}
   w.carry={item:j.item,qty};if(j.via&&!s.map[j.via])j.via=null;
   const p=route(here(w),access(j.via||j.dst));if(p)w.path=p;else w.job=null}

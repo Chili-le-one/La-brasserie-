@@ -16,6 +16,6 @@ hopyard=function(px,py,u,x){box(px,py,S+.5,S+.5,'#6b4a2c');
 
 const draw2=draw;draw=function(){draw2();if(room||cw<20||ch<20)return;
  for(const[k,c]of Object.entries(s.map)){if(c.t==='belt'||c.t==='stable'||c.t==='relais')continue;const[x,y]=xy(k);if(!inView(x))continue;const [mx,my]=mid(x,y),ws=WS[c.t];
-  const n=ws?c.stock:c.n||0;badge(mx,my+S*.52,ws?ws.out:T[c.t].out,n,n>=(ws?10:6));
+  const n=ws?c.stock:c.n||0;prioritaire=k===s.prio;badge(mx,my+S*.52,ws?ws.out:T[c.t].out,n,n>=(ws?10:6));prioritaire=false;
   if(ws){const vide=ws.in.filter(i=>!c.buf[i]).slice(0,4);
    vide.forEach((i,j)=>{const a=mx+(j-(vide.length-1)/2)*S*.5;box(a-S*.23,my-S*.95,S*.46,S*.46,'#c8432c');box(a-S*.18,my-S*.9,S*.36,S*.36,'#f6e4b6');art(ICON[i],a,my-S*.72,S*.36)})}}};
