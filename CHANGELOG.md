@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.24.1
+- Correction : une commande dépassée ne bloque plus le jeu et ne change plus en cours de route
+- Prés avec herbe, foin, abreuvoir et piquets, assombris la nuit
+
 ## 0.24.0
 - Ports : voyage vers l’île des neiges et l’île volcanique (à débloquer dans Technos)
 
