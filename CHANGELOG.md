@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.19.0
+- Menu construction rangé par rubriques, avec une croix ; sauvegarde et nouvelle partie dans le menu ☰
+- Menu entrepôt : le surplus est stocké, puis vendu ou envoyé à la taverne
+- Contour jaune sur le compteur du bâtiment prioritaire ; la fiche se ferme en touchant ailleurs
+
 ## 0.18.0
 - Appui court sur un bâtiment : Priorité, Pause, Entrer
 - Les porteurs passent aussi par les bâtiments qui attendent depuis longtemps
