@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.27.2
+- Nouveau voilier à deux mâts, qui quitte le quai et revient du large
+- Les livraisons des îles accostent au port de départ
+
 ## 0.27.1
 - Volcan en relief et mares de lave, comme sur l’aperçu
 - Le port est remplacé par le ponton et le bateau
