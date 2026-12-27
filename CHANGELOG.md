@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.26.0
+- Une commande par île débloquée ; le bateau charge et part seul vers la taverne
+- Correction : les porteurs ne restent plus bloqués quand l’entrepôt est plein
+- Message « Entrepôt plein »
+
 ## 0.25.0
 - Lager, pils, IPA et stout sur les nouvelles îles, avec leurs ateliers
 - Bateau entre les îles ; décors de neige et de volcan
