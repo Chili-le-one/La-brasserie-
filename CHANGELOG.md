@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.27.1
+- Volcan en relief et mares de lave, comme sur l’aperçu
+- Le port est remplacé par le ponton et le bateau
+
 ## 0.27.0
 - Nouveau volcan, coulées de lave animées, arbres brûlés
 - Glacier redessiné, à poser près d’une montagne
