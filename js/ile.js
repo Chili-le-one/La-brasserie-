@@ -25,15 +25,15 @@ let CASES=[],casesA=-9;
 function peindreMontagnes(n){const u=Math.max(1,Math.round(S/12)),nuitC=`rgba(14,20,62,${.45*n})`,cases=CASES;
  if(time-casesA>.5){casesA=time;cases.length=0;for(let y=0;y<42;y++)for(let x=0;x<20;x++)if(montagne(x,y))cases.push([x,y])}
  const rond=(cx,cy,rx,ry,c)=>{for(let p=-ry;p<ry;p+=u){const w=rx*Math.sqrt(Math.max(0,1-((p+u/2)/ry)**2));box(cx-w,cy+p,2*w,u+.5,c)}};
- for(const[x,y]of cases)rond(ox+(x+.5)*S,oy+(y+.6)*S,S*.56,S*.5,'#6f7a45');
- for(const[x,y]of cases)rond(ox+(x+.5)*S,oy+(y+.65)*S,S*.6,S*.42,'#7d735c');
+ for(const[x,y]of cases)rond(ox+(x+.5)*S,oy+(y+.6)*S,S*.56,S*.5,s.ile==='volcan'?'#261d1f':s.ile==='neiges'?'#c4d3dc':'#6f7a45');
+ for(const[x,y]of cases)rond(ox+(x+.5)*S,oy+(y+.65)*S,S*.6,S*.42,s.ile==='volcan'?'#3d3032':s.ile==='neiges'?'#e6eef2':'#7d735c');
  for(const[x,y]of cases){const grand=rn(x,y,11)>.45,h=S*(grand?.82+.13*rn(x,y,12):.55+.15*rn(x,y,12)),l=S*(grand?.5:.38),
    cx=ox+(x+.5+(rn(x,y,13)-.5)*.1)*S,bas=oy+(y+(grand?.95:.8+.2*rn(x,y,14)))*S;
   for(let p=0;p<h;p+=u){const k=(p+u)/h,cran=(rn(x*7+Math.round(p/u),y,15)-.5)*u*2,w=l*k+cran,Y=bas-h+p,neige=grand&&k<.3+.1*rn(Math.round(p/u),x,16);
    box(cx-w,Y,w,u+.5,neige?'#f4f6f5':'#a39c8c');box(cx,Y,w,u+.5,neige?'#c3cfd8':'#645e56');
    box(cx-w-u/2,Y,u,u+.5,'#4a453f');box(cx+w-u/2,Y,u,u+.5,'#4a453f');
    if(n)box(cx-w-u/2,Y,2*w+u,u+.5,nuitC)}
-  for(let i=0;i<3;i++)box(cx+(rn(x,y,20+i)-.5)*S,bas-u*(1+i%2),u*2,u*1.5,i%2?'#a39c8c':'#57704a')}}
+  for(let i=0;i<3;i++)box(cx+(rn(x,y,20+i)-.5)*S,bas-u*(1+i%2),u*2,u*1.5,i%2?'#a39c8c':s.ile==='volcan'?'#2b2224':s.ile==='neiges'?'#f4f6f5':'#57704a')}}
 /* une seule rivière, du nord au sud-est */
 const cours=v=>v<14?RIV[0](v):7.5+7*lisse((v-15)/11)+Math.sin((v-14)/2)*.9*lisse((v-14)/3);
 river=function(x,y){return x>=0&&y>=0&&x<20&&y<42&&x===Math.floor(cours(y+.5))};
