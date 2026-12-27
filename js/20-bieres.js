@@ -36,7 +36,10 @@ const ilesI=menuIles;menuIles=function(){ilesI();const b=s.bateau;
  if(!stock.length||!vers.length){rubrique(vers.length?'Bateau : rien à charger à l’entrepôt.':'Bateau : visite d’abord une autre île.');return}
  for(const id of vers){const d=rubrique(`Envoyer vers ${ILES[id][0]} (${cale()} au plus)`);for(const[i,n]of stock)bouton(d,`${NAME[i]} (${n})`,()=>{partir(i,id);fermerPanneau()})}};
 /* ===== Décors des îles : neige et sapins, sol noir, volcan et lave ===== */
-const lave=(x,y)=>s.ile==='volcan'&&!s.map[x+','+y]&&!s.plant?.[x+','+y]&&!river(x,y)&&(x===14&&y>=5&&y<12||x===15&&y>=11&&y<20||x===4&&y>=19&&y<27);
+/* trois mares de lave ; une mare disparaît si l’on a déjà construit dessus */
+const MARES=[[13,7],[15,14],[5,25]],casesMare=([a,b])=>[[a,b],[a+1,b],[a,b+1],[a+1,b+1]];
+const mareLibre=m=>casesMare(m).every(([x,y])=>!s.map[x+','+y]&&!s.plant?.[x+','+y]&&!river(x,y));
+const lave=(x,y)=>s.ile==='volcan'&&MARES.some(m=>x>=m[0]&&x<=m[0]+1&&y>=m[1]&&y<=m[1]+1&&mareLibre(m));
 const terreI=terre;terre=function(x,y){return terreI(x,y)&&!lave(x,y)};
 cv.style.filter='none';
 /* neige et sol noir : peints avec le sol, donc sous les chemins et les bâtiments */
