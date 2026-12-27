@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.26.1
+- Correction : les charrettes à cheval réapparaissent après leur pause
+- Correction : chemins et moulins ne sont plus effacés sur les autres îles
+- La neige et le sol volcanique passent sous les chemins et les bâtiments
+
 ## 0.26.0
 - Une commande par île débloquée ; le bateau charge et part seul vers la taverne
 - Correction : les porteurs ne restent plus bloqués quand l’entrepôt est plein
