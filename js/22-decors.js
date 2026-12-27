@@ -27,14 +27,32 @@ building=function(c,x,y){if(room||c.t!=='glacier')return batD(c,x,y);const u=S/1
  };
 /* ponton et bateau : peints après la mer, sinon elle les recouvre */
 const drawQ=draw;draw=function(){drawQ();if(room||cw<20||ch<20)return;for(const[k,c]of Object.entries(s.map))if(c.t==='port')quai(...xy(k))};
+/* bateaux visibles au quai : [éloignement 0 à 1, sens (-1 il part, 1 il arrive, 0 à quai), rang] */
+const TRAJET=8000,partis={};let attendus={};
+const sortie=ms=>Math.min(1,Math.max(0,ms/TRAJET))**2;
+function trajet(v,aller){const t=Date.now(),reste=v.fin-t,ecoule=t-(v.fin-duree());
+ if(aller&&ecoule<TRAJET)return[sortie(ecoule),-1];if(reste<TRAJET)return[sortie(reste),1];return null}
+function bateaux(){const ici=s.ile||'',L=[],b=s.bateau;let quai=[0,0];
+ if(b){const v=trajet(b,b.vers!==ici);quai=b.vers===ici?(v&&v[1]===1?v:null):(v&&v[1]===-1?v:null)}
+ if(ici){const n=s.navires?.[ici];if(n)quai=trajet(n,true)}
+ if(quai)L.push([...quai,0]);
+ if(!ici){ /* les livraisons des îles accostent au port de départ, puis repartent */
+  for(const id in attendus)if(!s.navires?.[id])partis[id]=Date.now();
+  attendus={...s.navires};let rang=1;
+  for(const id in attendus){const v=trajet(attendus[id],false);if(v)L.push([...v,rang++])}
+  for(const id in partis){const e=Date.now()-partis[id];if(e<TRAJET)L.push([sortie(e),-1,rang++]);else delete partis[id]}}
+ return L}
+function navire(x,y,cote,p,sens){const i=SPR.voilier;if(!i)return;const larg=S*3.2,h=larg*76/84,u=S/10;
+ const X=x+cote*p*(cote<0?x+larg:cw-x+larg),Y=y+Math.sin(time*2)*u,cap=sens?cote*-sens:cote;
+ if(sens)for(let k=1;k<12;k++)for(const m of[-1,1])box(X-cap*(larg*.4+k*u*3),Y+h*.42+m*k*u*.6,u*2,u,`rgba(225,244,250,${.8-k*.06})`);
+ g.save();g.imageSmoothingEnabled=false;g.translate(X,Y);g.scale(cap,1);g.rotate(.04*Math.sin(time*1.7));g.drawImage(i,Math.floor(time*2)%2*84,0,84,76,-larg/2,-h/2,larg,h);g.restore()}
 function quai(cx,cy){const u=S/10,x=ox+(cx+.5)*S,y=oy+(cy+.5)*S,[dx,dy]=[[-1,0],[1,0],[0,-1],[0,1]].find(([a,b])=>!terre(cx+a,cy+b))||[-1,0],px=dy?1:0,py=dx?1:0;
  g.save();g.filter=assombri();
  for(let i=0;i<8;i++){const X=x+dx*i*u*2.2,Y=y+dy*i*u*2.2;box(X-u*(px?4:1.2),Y-u*(py?4:1.2),u*(px?8:2.3),u*(py?8:2.3),i%2?'#ac7a4c':'#8a5c38');
   if(i%3===1)for(const k of[-1,1])box(X+px*k*u*4-u,Y+py*k*u*4-u,u*2,u*3,'#46301e')}
  for(const[a,b]of[[-3,-1],[0,1],[-2,2]]){box(x+a*u,y+b*u,u*3,u*3.2,'#3c281c');box(x+a*u+u*.4,y+b*u+u*.4,u*2.2,u*2.4,'#80522e')}
- if(!(s.ile?s.navires?.[s.ile]:s.bateau)){
-  const[ex,ey]=[[-2,0],[-2,1],[2,0],[2,1],[-3,1],[-2,2],[-3,2],[-4,2],[3,1]].find(([a,b])=>cy+b>=1&&cx+a>=0&&!terre(cx+a,cy+b)&&!river(cx+a,cy+b))||[dx*2,dy*2];
-  image('voilier',x+ex*S,y+ey*S-S*.3+Math.sin(time*2)*u,S*2.4)}
+ const[ex,ey]=[[-2,0],[-2,1],[2,0],[2,1],[-3,1],[-2,2],[-3,2],[-4,2],[3,1]].find(([a,b])=>cy+b>=1&&cx+a>=0&&!terre(cx+a,cy+b)&&!river(cx+a,cy+b))||[dx*2,dy*2];
+ for(const[p,sens,rang]of bateaux())navire(x+ex*S+(ex<0?-S:S)*.5,y+ey*S-S*.3+rang*S*2.2,ex<0?-1:1,p,sens);
  g.restore()};
 /* le port n’a plus de bâtiment : le ponton le remplace */
 const batPort=building;building=function(c,x,y){if(!room&&c.t==='port'&&s.map[Math.round((x-ox)/S-.5)+','+Math.round((y-oy)/S-.5)]===c)return;return batPort(c,x,y)};
