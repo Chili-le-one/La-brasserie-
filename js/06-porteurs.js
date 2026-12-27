@@ -102,7 +102,7 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
 const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];
  s.cr.forEach((w,i)=>{if(!inView(w.x))return;const o=((i%3)-1)*S*.07;if(w.tav){PAL.t='#6a2f7a';PAL.T='#a45ab5'}else{PAL.t='#3f6f9e';PAL.T='#5d93c4'}
-  if(!w.dort)cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,bouge(w)?Math.floor(w.anim/1.6)%2:0)})}
+  if(!(w.dort>0))cart(w.carry?.item,ox+w.x*S+o,oy+w.y*S+o,w.d,w.cheval||L.m===2?null:L.m,bouge(w)?Math.floor(w.anim/1.6)%2:0)})}
 const link=(c,i)=>c.l=(c.l||0)|1<<i;
 for(const[k,c]of Object.entries(s.map))if(c.t==='belt'&&c.l==null){const[x,y]=xy(k),o=s.map[(x+D[c.d][0])+','+(y+D[c.d][1])];if(o?.t==='belt'){link(c,c.d);link(o,(c.d+2)%4)}}
 const PAL={o:'#2a170c',h:'#d9a441',H:'#f2c96a',s:'#f0c092',e:'#2a170c',t:'#3f6f9e',T:'#5d93c4',b:'#7a4a28',p:'#5b4636',w:'#8a5a2e',W:'#c08a4c',g:'#8d8d88'};

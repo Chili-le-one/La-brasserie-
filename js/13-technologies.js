@@ -26,7 +26,7 @@ const draw7=draw;draw=function(){draw7();const n=room?0:nuit();ov.style.filter=n
  const fenetres=(x,y)=>{lueur(x,y,.8);for(const d of[-.22,.12])box(x+d*S,y-S*.04,S*.11,S*.13,`rgba(255,224,120,${n})`)};
  for(const[k,c]of Object.entries(s.map))if(c.t!=='belt'){const[x,y]=xy(k);fenetres(...mid(x,y))}
  fenetres(ox+4*S,oy+7*S);if(s.tav)fenetres(ox+18.5*S,oy+10.6*S);
- if(a('lanternes'))for(const w of s.cr){lueur(ox+w.x*S,oy+w.y*S,.7);box(ox+w.x*S+S*.18,oy+w.y*S,S*.12,S*.14,`rgba(255,230,130,${n})`)}};
+ if(a('lanternes'))for(const w of s.cr)if(!(w.dort>0)){lueur(ox+w.x*S,oy+w.y*S,.7);box(ox+w.x*S+S*.18,oy+w.y*S,S*.12,S*.14,`rgba(255,230,130,${n})`)}};
 /* panneau des compétences */
 const haut=document.createElement('div');haut.id='haut';cmd.before(haut);haut.appendChild(cmd);
 const bt=document.createElement('button');haut.appendChild(bt);

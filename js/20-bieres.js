@@ -39,13 +39,15 @@ const ilesI=menuIles;menuIles=function(){ilesI();const b=s.bateau;
 const lave=(x,y)=>s.ile==='volcan'&&!s.map[x+','+y]&&!s.plant?.[x+','+y]&&!river(x,y)&&(x===14&&y>=5&&y<12||x===15&&y>=11&&y<20||x===4&&y>=19&&y<27);
 const terreI=terre;terre=function(x,y){return terreI(x,y)&&!lave(x,y)};
 cv.style.filter='none';
-const drawI=draw;draw=function(){drawI();const ile=s.ile;if(!ile||room||cw<20||ch<20)return;const n=nuit(),u=S/10;
- for(let y=0;y<42;y++)for(let x=0;x<20;x++){const X=ox+x*S,Y=oy+y*S,k=x+','+y;if(X>cw||Y>ch||X<-S||Y<-S||s.map[k]||s.plant?.[k]||river(x,y))continue;
-  if(lave(x,y)){box(X,Y,S+.5,S+.5,'#d9481c');box(X+u*(2+3*rn(x,y,91)),Y+u*3,u*4,u*2,'#ffb02a');continue}
-  if(!terre(x,y)||montagne(x,y))continue;
-  box(X,Y,S+.5,S+.5,ile==='neiges'?'rgba(240,248,255,.78)':'rgba(38,30,32,.72)');const h=rn(x,y,90);
-  if(ile==='neiges'&&h<.1){for(let j=0;j<3;j++)box(X+u*(4-j),Y+u*(2+j*2),u*(2+2*j),u*2,'#2f6b4a');box(X+u*4.4,Y+u*8,u*1.2,u*1.5,'#5b3a20')}
-  else if(ile==='volcan'&&h<.12)box(X+u*3,Y+u*5,u*3,u*2,'#6a5a58');
-  if(n)box(X,Y,S+.5,S+.5,`rgba(14,20,62,${.45*n})`)}
- if(ile==='volcan'){const X=ox+15*S,Y=oy+5*S;for(let j=0;j<12;j++)box(X-u*(8+j*2.6),Y-S*2+j*S*.25,u*(16+j*5.2),S*.26,j<2?'#d9481c':j%2?'#3a2c2c':'#4a3836')}};
+/* neige et sol noir : peints avec le sol, donc sous les chemins et les bâtiments */
+const terrainI=terrain;terrain=function(x,y,px,py){terrainI(x,y,px,py);const ile=s.ile;
+ if(!ile||room||!terre(x,y)||montagne(x,y)||field(x,y)||hops(x,y)||s.plant?.[x+','+y])return;const u=S/10,neige=ile==='neiges';
+ box(px,py,S+.5,S+.5,neige?'#e6eef2':'#453a3c');
+ for(let j=0;j<7;j++)box(px+u*9*rn(x,y,100+j),py+u*9*rn(x,y,110+j),u*1.3,u*.7,neige?(j%2?'#ffffff':'#cbdbe4'):(j%2?'#5a4c4c':'#32292c'));
+ const h=rn(x,y,90);if(s.map[x+','+y])return;
+ if(neige&&h<.1){for(let j=0;j<3;j++)box(px+u*(4-j),py+u*(2+j*2),u*(2+2*j),u*2,'#2f6b4a');box(px+u*4.4,py+u*8,u*1.2,u*1.5,'#5b3a20')}
+ else if(!neige&&h<.12)box(px+u*3,py+u*5,u*3,u*2,'#6a5a58')};
+const drawI=draw;draw=function(){drawI();if(s.ile!=='volcan'||room||cw<20||ch<20)return;const u=S/10;
+ for(let y=0;y<42;y++)for(let x=0;x<20;x++)if(lave(x,y)){const X=ox+x*S,Y=oy+y*S;box(X,Y,S+.5,S+.5,'#d9481c');box(X+u*(2+3*rn(x,y,91)),Y+u*3,u*4,u*2,'#ffb02a')}
+ {const X=ox+15*S,Y=oy+5*S;for(let j=0;j<12;j++)box(X-u*(8+j*2.6),Y-S*2+j*S*.25,u*(16+j*5.2),S*.26,j<2?'#d9481c':j%2?'#3a2c2c':'#4a3836')}};
 nav();hud();

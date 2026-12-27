@@ -50,7 +50,7 @@ stream=function(){const st=1/g.getTransform().a;
  for(let j=0;j<54;j++){const t=(j*.8+time*.16)%42;box(ox+(cours(t)+(rn(j,1,2)-.5)*.5-.2)*S,oy+t*S,S*.35,S*.055,j%3?'#a9e0f2':'#6fc0e6')}};
 NOMS.splice(0,3,'plaine de l’est','rive du centre','méandre','lande du sud','estuaire');
 /* reprise d'une ancienne partie : route de la taverne et constructions à leur place */
-if(s.tav){let av=null;for(const k of ROUTE){const c=s.map[k]?.t==='belt'?s.map[k]:(s.map[k]=make('belt',0));c.fix=1;
+if(s.tav&&!s.ile){let av=null;for(const k of ROUTE){const c=s.map[k]?.t==='belt'?s.map[k]:(s.map[k]=make('belt',0));c.fix=1;
  if(av){const[x,y]=xy(av),[X,Y]=xy(k),d=X>x?0:Y>y?1:2;link(s.map[av],d);link(c,(d+2)%4)}av=k}}
 for(const[k,c]of Object.entries(s.map)){const[x,y]=xy(k);
  if(c.t==='farm'&&!field(x,y)||c.t==='hop'&&!hops(x,y)||c.t!=='belt'&&river(x,y)||c.t==='pump'&&!bank(x,y)){s.coins+=COST[c.t]||0;delete s.map[k]}}
