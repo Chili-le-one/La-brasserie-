@@ -11,10 +11,6 @@ const tapN=tap;tap=function(x,y){if(!room&&(tool==='houblonf'||tool==='houblona'
 const navI=nav;nav=function(){navI();if(room||!menu)return;for(const b of[...volet.querySelectorAll('button')])for(const[id,ile]of Object.entries(ILE_DE))if(ile!==(s.ile||'')&&b.textContent.startsWith(T[id].n+' ·'))b.remove()};
 /* prix et stockage des nouvelles bières */
 Object.assign(RACHAT,{lager:12,pils:15,ipa:14,stout:16});
-/* la taverne commande les nouvelles bières des îles débloquées, 40 au plus */
-const orderI=order;order=function(){const v=orderI();if(!s.tav||s.cmd.ile!==undefined||s.step%2)return v;
- const l=[...(a('neiges')?['lager','pils']:[]),...(a('volcan')?['ipa','stout']:[])];s.cmd.ile=1;
- if(l.length&&!s.done)s.cmd.v=[l[(s.step/2)%l.length],Math.min(40,10+s.step)];return s.cmd.v};
 /* ===== Technologies : une page, des onglets ===== */
 Object.assign(TAL,{charrue:['Charrue',3,'champs +30 %','brassage'],cale:['Grande cale',3,'bateau : 20 unités','neiges'],cale2:['Très grande cale',5,'bateau : 30 unités','cale'],voiles:['Voiles',4,'traversée en 30 s','neiges'],
  glace:['Cave de glace',4,'garde lager et pils raccourcie','neiges'],lave:['Four à lave',4,'orge grillée plus vite','volcan']});

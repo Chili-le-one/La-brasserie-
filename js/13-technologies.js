@@ -12,7 +12,7 @@ TAL.tpan=['Paniers de taverne',1,'porteurs de taverne : 3 unités'];TAL.tbrou=['
 TAL.neiges=['Île des neiges',5,'un port permet d’y aller'];TAL.volcan=['Île volcanique',8,'deuxième île à explorer','neiges'];
 const BRANCHES={Recettes:['torref','marchand'],Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box'],Taverne:['tpan','tbrou','tchar'],Îles:['neiges','volcan']};
 function a(id){return!!s.tal[id]}
-const points=()=>s.step-Object.keys(s.tal).reduce((t,i)=>t+(s.tal[i]==='offert'?0:TAL[i]?.[1]||0),0);
+const points=()=>s.step+(s.pts||0)-Object.keys(s.tal).reduce((t,i)=>t+(s.tal[i]==='offert'?0:TAL[i]?.[1]||0),0);
 const BASE=LV.map(l=>[l.cap,l.v]);
 function appliquer(){LV.forEach((l,i)=>{l.cap=BASE[i][0]+(a('paniers')?2:0);l.v=BASE[i][1]*(a('bottes')?1.2:1)})}
 /* 4 minutes : jour, crépuscule à 170 s, nuit de 185 à 225 s, aube */

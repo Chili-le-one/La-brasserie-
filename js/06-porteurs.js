@@ -50,7 +50,8 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  for(const a of src){const p1=a.k?route(here(w),access(a.k)):[];if(!p1)continue;const at=p1.at(-1)||here(w);
   for(const b of a.lot?[{k:a.lot.dst,item:a.lot.item,fill:0}].filter(b=>w.tav?b.k==='taverne':!s.nt||b.k!=='taverne'):cibles){if(b.item!==a.item||b.k===a.k)continue;const p2=route(at,access(b.k));if(!p2)continue;
    const score=p1.length+p2.length+b.fill*4+rang(b)*1000-attente(a.k)-attente(b.k)-(s.prio&&(a.k===s.prio||b.k===s.prio)?5000:0);if(!best||score<best.score)best={score,src:a.k,dst:b.k,item:a.item,p1,p2,at,lot:a.lot}}}
- if(!best)return;w.job={src:best.src,dst:best.dst,item:best.item,lot:best.lot};
+ /* chargement sans destination : bière et malt retournent à l’entrepôt, le reste est abandonné */
+ if(!best){if(w.carry){const{item,qty}=w.carry;if(['malt','ambre','biere','ambree',...NEUVES].includes(item)){s.depot??={};s.depot[item]=(s.depot[item]||0)+qty}w.carry=null}return}w.job={src:best.src,dst:best.dst,item:best.item,lot:best.lot};
  /* long trajet : on dépose à un relais situé en chemin, un autre porteur finira */
  if(!best.lot&&best.p2.length>6&&!w.tav){let court=best.p2.length+4;for(const[k,c]of relais){if(c.lots.reduce((t,l)=>t+l.qty,0)>=24)continue;
    const q1=route(best.at,access(k));if(!q1||q1.length>=best.p2.length)continue;const q2=route(q1.at(-1)||best.at,access(best.dst));
