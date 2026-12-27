@@ -30,6 +30,7 @@ build:{n:'Bâtiments',i:'🏠'},close:{n:'Fermer',i:'🧹'},
 up:{n:'Transport',i:'➡️'},del:{n:'Retirer',i:'🧹',help:'Touche ou glisse pour retirer.'}};
 const OUT=['farm','hop','pump','yeast','belt','house','brew','torr','brewA','stable','relais','port','rot','move','del'],EXIT=[5,3];
 const WS={house:{in:['orge','eau'],rows:[1,4],out:'malt',tools:['belt','soak','germ','kiln','rot','move','del']},brew:{in:['malt','eau','houblon','levure'],rows:[0,1,4,5],out:'biere',tools:['belt','mill','mash','boil','ferm','rot','move','del']},torr:{in:['malt'],rows:[2],out:'ambre',tools:['roast','del']},brewA:{in:['ambre','eau','houblon','levure'],rows:[0,1,4,5],out:'ambree',tools:['millA','mash','boil','fermA','del']}};
+const NEUVES=['lager','pils','ipa','stout'];
 const maxStock=h=>10*(h.autres?.length||1);
 const ports=h=>WS[h.t].in.map((r,i)=>[r,0,WS[h.t].rows[i]]);
 let sel=null;
@@ -71,7 +72,7 @@ const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!riv
 const make=(t,d)=>{const c={t,d,p:0,q:[],item:null,out:null};if(WS[t]){c.g={};c.buf=Object.fromEntries(WS[t].in.map(i=>[i,0]));c.stock=0;c.level=1;c.workers=[]}return c};
 const say=t=>$('help').textContent=t;
 function hud(){$('title').textContent=room?T[room.t].n:'La Brasserie';$('back').hidden=!room;
- $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/${maxStock(room)}`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]])} ${s.done}/${order()[1]}`}
+ $('stat').innerHTML=room?`${pic('coin')} ${s.coins} &nbsp; Niv.${room.level||1} &nbsp;${pic(ICON[WS[room.t].out])}${room.stock}/${maxStock(room)}`:`${pic('coin')} ${s.coins} &nbsp; ${pic(ICON[order()[0]]||ICON.biere)} ${s.done}/${order()[1]}`}
 let menu=false,ask=null;
 function nav(){const list=(room?WS[room.t].tools:OUT).filter(k=>!['belt','del','rot','move'].includes(k));$('nav').innerHTML='';
  const quick=room?['build','up']:['build','up'];
@@ -91,7 +92,7 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
  if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=maxStock(h))return false;h.stock++;compter('p',item);return true}}
- else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree'&&!(item=='ambre'&&s.tav))return false;s[item=='malt'||item=='ambre'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
+ else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree'&&!NEUVES.includes(item)&&!(item=='ambre'&&s.tav))return false;s[item=='malt'||item=='ambre'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
  if(WS[c.t]){if(c.buf[item]===undefined)return false;if(c.buf[item]<8)c.buf[item]++;if(room==c)hud();return true}

@@ -122,7 +122,7 @@ s.stock??={coffre:0,silo:0,cave:0};
 const STOCKS={coffre:['Coffre',300,5000,5000],silo:['Silo à grain',150,80,60],cave:['Cave à bière',200,60,40]},MAXI=5;
 const capacite=t=>STOCKS[t][2]+STOCKS[t][3]*s.stock[t];
 function place(item){const grain=item==='malt'||item==='ambre',d=s.depot||{};
- return capacite(grain?'silo':'cave')-(grain?(d.malt||0)+(d.ambre||0):(d.biere||0)+(d.ambree||0))}
+ return capacite(grain?'silo':'cave')-(grain?(d.malt||0)+(d.ambre||0):['biere','ambree',...NEUVES].reduce((t,i)=>t+(d[i]||0),0))}
 RACHAT.ambre=2;
 /* l’argent au-delà des coffres ne rentre plus (ce qu’on a déjà est gardé) */
 let avant=s.coins;function borner(){const max=capacite('coffre');if(s.coins>avant&&s.coins>max){s.coins=Math.max(avant,max)}avant=s.coins}

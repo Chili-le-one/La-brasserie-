@@ -10,7 +10,7 @@ const bld0=building;building=function(c,x,y){if(!room||!T[c.t].in)return bld0(c,
  const fire=X=>{B(X-3,3,6,4,O);if(on){B(X-2,4+f%2,4,3-f%2,'#ff7a1a');B(X-1,5,2,2,'#ffe27a')}};
  const steam=(X,Y)=>{if(on)for(let i=0;i<3;i++){const a=(time*.7+i/3)%1;disc(x+(X+Math.sin(a*6))*u,y+(Y-a*5)*u,u*(1+a),'#ffffff77')}};
  box(x-7*u,y+6*u,15*u,2*u,'#0004');
- const K={roast:'kiln',millA:'mill',fermA:'ferm'}[c.t]||c.t;
+ const K={roast:'kiln',millA:'mill',fermA:'ferm',mashG:'mash',boilF:'boil',boilA:'boil',boilS:'boil',fermL:'ferm',fermP:'ferm',fermI:'ferm',fermS:'ferm',roastS:'kiln'}[c.t]||c.t;
  if(K==='soak')vat('#8a5a2e','#4aa0d8');
  else if(K==='germ'){B(-8,-5,16,12,O);B(-7,-4,14,10,'#8a5a2e');B(-6,-3,12,8,'#c99a4a');for(let i=0;i<4;i++)for(let j=0;j<3;j++){const X=-5+i*3,Y=-1+j*2.5,g2=on?(f+i+j)%3*.4:0;B(X,Y-1-g2,.8,1.6+g2,'#5c9a38');B(X+.8,Y-1.6-g2,1,.9,'#8fd14f');B(X-.4,Y+.5,1.6,1,'#e8c47c')}}
  else if(K==='kiln'){B(1,-8,5,6,O);B(2,-7,3,5,'#8d4a35');B(-7,-4,14,12,O);B(-6,-3,12,10,'#b4532f');for(let j=0;j<4;j++){B(-6,-1+j*2.5,12,.4,'#e9a98a');for(let i=0;i<3;i++)B(-4+i*4+(j%2)*2,-3+j*2.5,.4,2.5,'#e9a98a')}fire(0);steam(3.5,-8)}

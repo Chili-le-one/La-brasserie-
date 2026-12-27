@@ -40,7 +40,7 @@ function plan(w){PARCOURS.clear();const L=transport(w),others=s.cr.filter(o=>o!=
  if(reste>0)dst.push({k:'taverne',item:voulu,fill:0});
  for(const[k,c]of Object.entries(s.map))if(c.t==='stable'&&c.besoin>0&&!c.pause){ecurie(c);for(const item of['orge','eau']){
   const fill=c.r[item]+others.filter(o=>o.job.dst===k&&o.job.item===item).length*L.cap;if(fill<c.besoin)dst.push({k,item,fill})}}
- for(const item of['malt','biere','ambree','ambre'])if(!(!s.nt&&reste>0&&item===voulu)&&(item!=='ambre'||s.tav)&&(!s.tav||place(item)>others.filter(o=>o.job.dst==='depot').length*L.cap))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
+ for(const item of['malt','biere','ambree','ambre',...NEUVES])if(!(!s.nt&&reste>0&&item===voulu)&&(item!=='ambre'||s.tav)&&(!s.tav||place(item)>others.filter(o=>o.job.dst==='depot').length*L.cap))dst.push({k:'depot',item,fill:order()[0]===item?0:3});
  /* les porteurs de taverne ne servent qu’elle ; les autres la leur laissent */
  const cibles=w.tav?dst.filter(b=>b.k==='taverne'):s.nt?dst.filter(b=>b.k!=='taverne'):dst;
  for(const[i,n]of Object.entries(s.depot||{})){const libre=n-others.filter(o=>!o.carry&&o.job.src==='depot'&&o.job.item===i).length*L.cap;
@@ -96,7 +96,7 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
  for(const[k,c]of Object.entries(G)){
   if(c.pause)continue;
   if(WS[c.t]){step0(c.g,c,dt);for(const f of c.autres||[]){if(!f)continue;const g0=c.g,w0=c.workers;c.g=f.g;c.workers=f.workers;step0(c.g,c,dt);f.workers=c.workers;c.g=g0;c.workers=w0}}
-  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1;compter('p',T[c.t].out)}}}
+  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k)*(a('charrue')?1.3:1):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1;compter('p',T[c.t].out)}}}
  porters(dt)};
 const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];
