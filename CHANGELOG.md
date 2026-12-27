@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.27.0
+- Nouveau volcan, coulées de lave animées, arbres brûlés
+- Glacier redessiné, à poser près d’une montagne
+- Port avec ponton et bateau visible
+
 ## 0.26.1
 - Correction : les charrettes à cheval réapparaissent après leur pause
 - Correction : chemins et moulins ne sont plus effacés sur les autres îles
