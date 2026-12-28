@@ -62,4 +62,6 @@ function vitesses(){if(!s.ile)return;
 vitesses();
 
 const hudEQ28=hud;hud=function(){hudEQ28();if(s.ile&&!room)bt.textContent=`${NOMPTS[s.ile]} ${solde()}`};
+/* pendant le rattrapage d’un retour, les porteurs iraient à toute vitesse : on les masque */
+const drawQ28=draw;draw=function(){if(!window.rattrape)return drawQ28();const c=s.cr;s.cr=[];try{drawQ28()}finally{s.cr=c}};
 appliquer();save();nav();hud();

@@ -113,5 +113,5 @@ setTimeout(()=>{if(s.ile){for(const[k,c]of Object.entries(s.map))if(c.fix)delete
  if(!Object.values(s.map).some(c=>c.t==='port')){for(let y=1;y<14;y++){const x=[...Array(10).keys()].find(x=>coteIci(x,y)&&!s.map[x+','+y]);if(x!==undefined){s.map[x+','+y]=make('port',0);break}}}
   say(`Bienvenue : ${ILES[s.ile][0]}.`)}
  if(s.quitte){const t=Math.min(600,(Date.now()-s.quitte)/1000);/* par tranches de 8 ms, pour que l'écran reste utilisable */
-  s.quitte=0;let reste=Math.floor(t*2);const rattrapage=()=>{const fin=performance.now()+8;while(reste>0&&performance.now()<fin){step(s.map,null,.5);reste--}
-   if(reste>0)setTimeout(rattrapage,16);else{hud();save()}};rattrapage()}},800);
+  s.quitte=0;window.rattrape=true;say('Retour : calcul de la production en cours…');let reste=Math.floor(t*2);const rattrapage=()=>{const fin=performance.now()+8;while(reste>0&&performance.now()<fin){step(s.map,null,.5);reste--}
+   if(reste>0)setTimeout(rattrapage,16);else{window.rattrape=false;hud();save()}};rattrapage()}},800);

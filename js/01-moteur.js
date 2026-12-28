@@ -192,7 +192,7 @@ function assignWorkerTask(h,w){
  w.path=choice.path;w.phase='toSource';
 }
 function moveWorker(w,dt){
- let budget=dt*2.15*(a('mains')?1.3:1);
+ let budget=dt*1.35*(a('mains')?1.3:1);
  while(budget>0&&w.path.length){
   const [tx,ty]=w.path[0],cx=tx+.5,cy=ty+.5,dx=cx-w.x,dy=cy-w.y,dist=Math.hypot(dx,dy);
   if(dist<.001){w.x=cx;w.y=cy;w.path.shift();continue}
@@ -219,7 +219,7 @@ function simulateWorkers(h,dt){
  ensureWorkers(h);
  let changed=false;
  for(const w of h.workers){
-  w.anim=(w.anim||0)+dt*7;
+  w.anim=(w.anim||0)+dt*4.5;
   if(w.phase==='idle')assignWorkerTask(h,w);
   if(!w.task)continue;
   moveWorker(w,dt);
