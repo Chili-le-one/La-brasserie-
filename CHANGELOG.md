@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.31.2
+- Les livraisons d’île déjà faites donnent leurs points Givre ou Braise
+- Une île débloquée ne redemande plus à l’être
+
 ## 0.31.1
 - Sur une île : seule sa commande est affichée, avec le nombre de livraisons et une alerte si la cave est trop petite
 
