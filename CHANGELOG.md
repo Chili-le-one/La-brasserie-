@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.29.1
+- La taille d’un champ compte toutes les cases reliées, quelle que soit la forme
+
 ## 0.29.0
 - Une ferme de chaque type par parcelle (les autres sont remboursées)
 - Fermes et moulins : deux niveaux à acheter ; les grands champs donnent plus de réserve
