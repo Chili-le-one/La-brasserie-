@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.29.0
+- Une ferme de chaque type par parcelle (les autres sont remboursées)
+- Fermes et moulins : deux niveaux à acheter ; les grands champs donnent plus de réserve
+- Nouveau moulin à eau
+- Nouveaux ateliers plus étroits, qui s’élargissent avec les niveaux
+
 ## 0.28.3
 - Les ouvriers des ateliers marchent moins vite
 
