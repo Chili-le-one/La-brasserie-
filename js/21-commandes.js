@@ -4,12 +4,12 @@ s.cmdI??={};s.navires??={};
 /* ancienne sauvegarde : une bière des îles ne bloque plus la commande de départ */
 if(Object.values(BIERES_ILE).flat().includes(s.cmd?.v?.[0])){delete s.cmd;if(s.ile){if(s.iles?.[''])s.iles[''].done=0}else s.done=0}
 const depotDe=id=>{const d=id===(s.ile||'')?s:s.iles?.[id];return d?(d.depot??={}):null};
-function commandeIle(id){const c=s.cmdI[id]??={num:0};c.item??=BIERES_ILE[id][c.num%2];c.n??=Math.min(40,10+5*c.num);return c}
+function commandeIle(id){const c=s.cmdI[id]??={num:0};c.item??=BIERES_ILE[id][s.tal[id==='neiges'?'n.pils':'v.stout']?c.num%2:0];c.n??=Math.min(80,20+8*c.num);return c}
 const ligne=document.createElement('div');ligne.style.cssText='font:12px monospace;text-align:center;background:#f2e2bc;color:#2a170c;padding:2px 4px';
 haut.after(ligne);
 function suivreCommandes(){const textes=[];
  for(const id of Object.keys(BIERES_ILE)){if(!s.tav||!a(id))continue;const c=commandeIle(id),v=s.navires[id],d=depotDe(id);
-  if(v&&Date.now()>=v.fin){const gain=v.n*RACHAT[v.item]*2+30+c.num*10;s.coins+=gain;s.pts=(s.pts||0)+1;delete s.navires[id];s.cmdI[id]={num:c.num+1};save();hud();say(`Le bateau a livré la taverne : ${gain} pièces et 1 point.`);continue}
+  if(v&&Date.now()>=v.fin){const gain=v.n*RACHAT[v.item]*2+30+c.num*10;s.coins+=gain;(s.ptsI??={})[id]=(s.ptsI[id]||0)+1;delete s.navires[id];s.cmdI[id]={num:c.num+1};save();hud();say(`Le bateau a livré la taverne : ${gain} pièces et 1 point.`);continue}
   if(!v&&d&&(d[c.item]||0)>=c.n){d[c.item]-=c.n;s.navires[id]={item:c.item,n:c.n,fin:Date.now()+duree()};save();say(`Le bateau part avec ${c.n} ${NAME[c.item]}.`)}
   const w=s.navires[id];textes.push(`${ILES[id][0]} : ${w?`bateau en mer, ${Math.max(0,Math.ceil((w.fin-Date.now())/1000))} s`:`${c.n} ${NAME[c.item]} (${Math.min(c.n,d?.[c.item]||0)}/${c.n})`}`)}
  ligne.hidden=!!room||!textes.length;ligne.innerHTML=textes.join('<br>')}

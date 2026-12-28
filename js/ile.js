@@ -40,8 +40,8 @@ river=function(x,y){return x>=0&&y>=0&&x<20&&y<42&&x===Math.floor(cours(y+.5))};
 pont=function(x,y){return river(x,y)&&!river(x-1,y)&&!river(x+1,y)?'h':null};
 for(let z=0;z<6;z++){const C=[];for(let y=0;y<14;y++)for(let x=0;x<10;x++){const X=x+(z%2)*10,Y=y+Math.floor(z/2)*14;if(!river(X,Y))C.push([X,Y,X+','+Y,rivage(X+.5,Y+.5)])}
  const utile=()=>C.filter(([x,y])=>sol(x,y)&&!montagne(x,y));C.sort((p,q)=>p[3]-q[3]);
- for(const[x,y,k]of C){if(utile().length>=90)break;if(montagne(x,y))SANS.add(k);if(!sol(x,y))PLUS.add(k)}
- let trop=utile().length-115;if(trop<=0)continue;
+ for(const[x,y,k]of C){if(utile().length>=(s.ile?65:90))break;if(montagne(x,y))SANS.add(k);if(!sol(x,y))PLUS.add(k)}
+ let trop=utile().length-(s.ile?85:115);if(trop<=0)continue;
  if(z){const M=MASSIFS[z-1],d=([x,y])=>Math.hypot(x-M[0],y-M[1]);
   for(const[x,y,k]of utile().filter(([x,y])=>!(x>9&&y>=8&&y<=12)).sort((p,q)=>d(p)-d(q))){if(!trop)break;if(!garde(x,y)){ROCS.add(k);trop--}}}
  else for(const[x,y,k]of utile().reverse()){if(!trop)break;if(!garde(x,y)){MOINS.add(k);trop--}}}
@@ -112,4 +112,6 @@ cv.style.filter=ILES[s.ile||''][1];
 setTimeout(()=>{if(s.ile){for(const[k,c]of Object.entries(s.map))if(c.fix)delete s.map[k]; /* pas de route de taverne ici */
  if(!Object.values(s.map).some(c=>c.t==='port')){for(let y=1;y<14;y++){const x=[...Array(10).keys()].find(x=>coteIci(x,y)&&!s.map[x+','+y]);if(x!==undefined){s.map[x+','+y]=make('port',0);break}}}
   say(`Bienvenue : ${ILES[s.ile][0]}.`)}
- if(s.quitte){const t=Math.min(600,(Date.now()-s.quitte)/1000);for(let i=0;i<t*2;i++)step(s.map,null,.5);s.quitte=0;hud();save()}},800);
+ if(s.quitte){const t=Math.min(600,(Date.now()-s.quitte)/1000);/* par tranches de 8 ms, pour que l'écran reste utilisable */
+  s.quitte=0;let reste=Math.floor(t*2);const rattrapage=()=>{const fin=performance.now()+8;while(reste>0&&performance.now()<fin){step(s.map,null,.5);reste--}
+   if(reste>0)setTimeout(rattrapage,16);else{hud();save()}};rattrapage()}},800);
