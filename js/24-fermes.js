@@ -42,3 +42,11 @@ for(const d of[s,...Object.values(s.iles||{})])for(const c of Object.values(d.ma
 const draw29=draw;draw=function(){if(room)EXIT[0]=larg(room)-1;draw29()};
 const raison29=raison;raison=function(k,c){return s.map[k]&&doublon(k)?'Une seule par parcelle : à retirer':raison29(k,c)};
 save();hud();
+
+/* 0.29.1 : la taille d'un champ = cases de même culture reliées par un côté, quelle que soit sa forme */
+function tailleChamp(k){const c=s.plant?.[k];if(!c)return 0;const vus=new Set([k]),file=[k];
+ for(const q of file){const[x,y]=xy(q);for(const[dx,dy]of D){const n=(x+dx)+','+(y+dy);if(!vus.has(n)&&s.plant[n]===c){vus.add(n);file.push(n)}}}return vus.size}
+bonusChamp=function(k){const n=tailleChamp(k);return n>=9?1.5:n>=4?1.25:1};
+const fiche291=ouvrirFiche;ouvrirFiche=function(k){fiche291(k);if(!['farm','hop'].includes(s.map[k].t))return;
+ const d=document.createElement('div');d.textContent=`Champ : ${tailleChamp(k)} case(s)`;d.style.cssText='padding:6px 8px;font-size:12px;background:#f6e4b6;color:#2a170c;border:3px solid #2a1c0e';
+ fiche.prepend(d);fiche.style.top=Math.max(4,Math.min(innerHeight-fiche.offsetHeight-4,parseFloat(fiche.style.top)))+'px'};
