@@ -99,7 +99,7 @@ function push(G,h,x,y,d,item){
  if(!T[c.t].in.includes(item)||c.q.filter(i=>i==item).length>=3)return false;c.q.push(item);return true}
 function walkable(h,x,y){
  EXIT[0]=larg(h)-1;
- if(x<0||y<0||x>=larg(h)||y>=10)return false;
+ if(x<0||y<0||x>=larg(h)||y>=6)return false;
  if((x===0&&WS[h.t].rows.includes(y))||(x===EXIT[0]&&y===EXIT[1]))return false;
  return !h.g[x+','+y];
 }

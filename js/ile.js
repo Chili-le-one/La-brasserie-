@@ -9,7 +9,7 @@ const G3=[1,2,3].map(i=>(s.graine%(97*i))/13);
 function rivage(X,Y){const u=(X-10)/10,v=(Y-21)/21,t=Math.atan2(v,u);
  return Math.pow(Math.abs(u)**2.3+Math.abs(v)**2.3,1/2.3)/(.98+.09*Math.sin(3*t+G3[0])+.06*Math.sin(5*t+G3[1])+.035*Math.sin(11*t+G3[2]))}
 /* les cases déjà utilisées restent toujours sur la terre ferme */
-const garde=(x,y)=>!!s.map[x+','+y]||field(x,y)||hops(x,y)||isHub(x,y)||x===18&&y===10;
+const garde=(x,y)=>!!s.map[x+','+y]||field(x,y)||hops(x,y)||isHub(x,y)||x>=16&&x<=19&&y>=8&&y<=11; /* la taverne reste au sec */
 /* montagnes : un massif par terrain à acheter, placé d'après la graine */
 const MASSIFS=[1,2,3,4,5].map(z=>{const h=n=>((s.graine%(n+z*31))%100)/100;
  return[(z%2)*10+2+h(211)*6,Math.floor(z/2)*14+(z===1?3+h(307)*3:4+h(307)*7),1.4+h(401)*.9,1.3+h(503)*.8]});

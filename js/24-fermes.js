@@ -50,3 +50,8 @@ bonusChamp=function(k){const n=tailleChamp(k);return n>=9?1.5:n>=4?1.25:1};
 const fiche291=ouvrirFiche;ouvrirFiche=function(k){fiche291(k);if(!['farm','hop'].includes(s.map[k].t))return;
  const d=document.createElement('div');d.textContent=`Champ : ${tailleChamp(k)} case(s)`;d.style.cssText='padding:6px 8px;font-size:12px;background:#f6e4b6;color:#2a170c;border:3px solid #2a1c0e';
  fiche.prepend(d);fiche.style.top=Math.max(4,Math.min(innerHeight-fiche.offsetHeight-4,parseFloat(fiche.style.top)))+'px'};
+
+/* 0.29.2 : icône roue à aubes, et retour des ouvriers sortis par le bas */
+ART['⛲']=[['c','#2a170c',0,0,4.8],['c','#a8743c',0,0,4],['c','#3f9fd4',0,0,2.8],['r','#5b3a20',-.5,-4,1,8],['r','#5b3a20',-4,-.5,8,1],['c','#2a170c',0,0,1.2]];
+for(const d of[s,...Object.values(s.iles||{})])for(const c of Object.values(d.map||{}))for(const f of[c,...(c.autres||[])])for(const w of f?.workers||[])if(w.y>=6){w.y=5.5;w.path=[];w.task=null;w.phase='idle';w.carry=null}
+for(const k in pics)delete pics[k];nav();hud();
