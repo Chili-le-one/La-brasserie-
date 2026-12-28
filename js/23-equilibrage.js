@@ -14,7 +14,7 @@ s.tl??=0;
 
 /* technologies : prix doublés sur l'île de départ (sauf Brassage, demandé par le tutoriel) */
 for(const[id,t]of Object.entries(TAL))if(id!=='brassage')t[1]*=2;
-const aMain=a;a=function(id){const p=PRE[s.ile];if(!p)return aMain(id);return id==='brassage'||!!s.tal[p+id]};
+const aMain=a;a=function(id){const p=PRE[s.ile];if(!p||id==='neiges'||id==='volcan')return aMain(id); /* les îles se débloquent sur l’île de départ */return id==='brassage'||!!s.tal[p+id]};
 
 const COMMUN={Ouvriers:['mains','bottes','paniers','irrigation'],Transport:['brouettes','lanternes','ecurie','ration','box'],Bateau:['cale','cale2','voiles']};
 const ARBRES={neiges:{Recettes:['pils','glace'],...COMMUN},volcan:{Recettes:['stout','lave'],...COMMUN}};
