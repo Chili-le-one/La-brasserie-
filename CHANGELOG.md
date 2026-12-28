@@ -2,6 +2,17 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.30.0
+- Entrepôt : trois salles (silos à malt, cave à fûts, grenier à trésors), agrandissables
+- Vente par quantité
+- « Grain » remplacé par « malt »
+
+## 0.29.2
+- Commandes des îles de nouveau visibles partout
+- Les ouvriers ne sortent plus des ateliers
+- La taverne est entourée de terre
+- Icône du moulin : une roue à aubes
+
 ## 0.29.1
 - La taille d’un champ compte toutes les cases reliées, quelle que soit la forme
 
