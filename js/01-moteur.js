@@ -47,7 +47,7 @@ function order(){const cle=s.step+'|'+!!s.tav;if(s.cmd?.cle!==cle)s.cmd={cle,v:n
 const nouvelleCommande=()=>s.tav?commandeTav(s.step-3):[['malt',10],['malt',20],['biere',5],['biere',15]][s.step]||[s.step%2?'biere':'malt',20+(s.step-3)*5];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 let room=null,tool='none',time=0;
-const W=()=>room?6:20,H=()=>room?6:42,grid=()=>room?room.g:s.map;
+const W=()=>room?larg(room):20,H=()=>room?6:42,grid=()=>room?room.g:s.map;
 /* un paysage par terrain : 0 départ, 1 plaine à l'est, 2 houblonnière au sud, 3 étang */
 const zoneDe=(x,y)=>Math.floor(x/10)+2*Math.floor(y/14),owned=(x,y)=>x<20&&y<42&&(s.own||[0]).includes(zoneDe(x,y))&&terre(x,y);
 const lisse=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
@@ -66,7 +66,7 @@ function pont(x,y){if(!river(x,y))return null;const z=zoneDe(x,y),X=x%10,Y=y%14,
  if(z===2){const r=Math.floor(RIVH(X+.5));return Y===r?(X!==7&&droit(RIVH)(X)?'v':null):'h'}return X===4&&Y<3?'h':null}
 const bank=(x,y)=>!river(x,y)&&(river(x-1,y)||river(x+1,y)||river(x,y-1)||river(x,y+1));
 const isHub=(x,y)=>x>=3&&x<5&&y>=6&&y<8;
-const isPort=(x,y)=>(x==EXIT[0]&&y==EXIT[1])||(x==0&&WS[room.t].rows.includes(y));
+const isPort=(x,y)=>(x==larg(room)-1&&y==EXIT[1])||(x==0&&WS[room.t].rows.includes(y));
 const fits=(t,x,y)=>t=='farm'?field(x,y):t=='hop'?hops(x,y):t=='pump'?bank(x,y):true;
 const free=(x,y)=>x>=0&&y>=0&&(room?x<W()&&y<H()&&!isPort(x,y):owned(x,y)&&(!river(x,y)||tool==='belt'&&!!pont(x,y))&&!isHub(x,y)&&!(s.tav&&x===18&&y===10)&&!(tool==='belt'&&!room&&(s.plant?.[x+','+y]||field(x,y)||hops(x,y))));
 const make=(t,d)=>{const c={t,d,p:0,q:[],item:null,out:null};if(WS[t]){c.g={};c.buf=Object.fromEntries(WS[t].in.map(i=>[i,0]));c.stock=0;c.level=1;c.workers=[]}return c};
@@ -91,14 +91,15 @@ function enter(h){room=h;sel=null;menu=false;tool=h?'soak':'none';
  hud();nav();say(!h?'Malterie : orge + eau. Brasserie : malt, eau, houblon, levure.':h.t=='house'?'Les ouvriers transportent automatiquement l’orge, l’eau et le malt entre les machines.':'Les ouvriers approvisionnent automatiquement les machines et évacuent les tonneaux.')}
 $('back').onclick=()=>enter(null);
 function push(G,h,x,y,d,item){
- if(h){if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=maxStock(h))return false;h.stock++;compter('p',item);return true}}
+ if(h){EXIT[0]=larg(h)-1;if(x==EXIT[0]&&y==EXIT[1]){if(item!=WS[h.t].out||h.stock>=maxStock(h))return false;h.stock++;compter('p',item);return true}}
  else if(isHub(x,y)){if(item!='malt'&&item!='biere'&&item!='ambree'&&!NEUVES.includes(item)&&!(item=='ambre'&&s.tav))return false;s[item=='malt'||item=='ambre'?'malt':'beer']++;if(s.tav){s.depot??={};s.depot[item]=(s.depot[item]||0)+1;if(item=='ambree')s.amb=1;return true}s.coins+=(s.tav?{malt:1,biere:4,ambree:8}:{malt:2,biere:15,ambree:30})[item];if(item=='ambree')s.amb=1;if(!s.tav)livrer(item);if(!room)hud();return true}
  const c=G[x+','+y];if(!c||c.d==(d+2)%4)return false;
  if(c.t=='belt'){if(c.item)return false;c.item=item;c.p=0;return true}
  if(WS[c.t]){if(c.buf[item]===undefined)return false;if(c.buf[item]<8)c.buf[item]++;if(room==c)hud();return true}
  if(!T[c.t].in.includes(item)||c.q.filter(i=>i==item).length>=3)return false;c.q.push(item);return true}
 function walkable(h,x,y){
- if(x<0||y<0||x>=8||y>=10)return false;
+ EXIT[0]=larg(h)-1;
+ if(x<0||y<0||x>=larg(h)||y>=10)return false;
  if((x===0&&WS[h.t].rows.includes(y))||(x===EXIT[0]&&y===EXIT[1]))return false;
  return !h.g[x+','+y];
 }
@@ -215,7 +216,7 @@ function deliverToDestination(h,dst,item,qty){
  for(let i=0;i<n;i++)c.q.push(item);
  return n;
 }
-function simulateWorkers(h,dt){
+function simulateWorkers(h,dt){EXIT[0]=larg(arguments[0])-1;
  ensureWorkers(h);
  let changed=false;
  for(const w of h.workers){

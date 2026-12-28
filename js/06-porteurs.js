@@ -97,7 +97,7 @@ step=function(G,h,dt){if(h)return step0(G,h,dt);
  for(const[k,c]of Object.entries(G)){
   if(c.pause)continue;
   if(WS[c.t]){step0(c.g,c,dt);for(const f of c.autres||[]){if(!f)continue;const g0=c.g,w0=c.workers;c.g=f.g;c.workers=f.workers;step0(c.g,c,dt);f.workers=c.workers;c.g=g0;c.workers=w0}}
-  else if(c.t!=='belt'&&(c.n||0)<6){c.p+=dt*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k)*(a('charrue')?1.3:1):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1;compter('p',T[c.t].out)}}}
+  else if(c.t!=='belt'&&(c.n||0)<reserve(k,c)&&!doublon(k)){c.p+=dt*(1+.3*(c.lvl||0))*(a('irrigation')?1.25:1)*(c.t==='farm'||c.t==='hop'?bonusChamp(k)*(a('charrue')?1.3:1):1);if(c.p>=T[c.t].t){c.p=0;c.n=(c.n||0)+1;compter('p',T[c.t].out)}}}
  porters(dt)};
 const bouge=w=>{const m=Math.hypot(w.x-(w.px??w.x),w.y-(w.py??w.y))>.0005;w.px=w.x;w.py=w.y;return m};
 function drawPorters(){const L=LV[s.tl];
