@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.28.3
+- Les ouvriers des ateliers marchent moins vite
+
+## 0.28.2
+- Correction : les porteurs ne défilent plus en accéléré au retour sur une île
+
 ## 0.28.1
 - Correction : le jeu ne se fige plus au retour sur une île
 
