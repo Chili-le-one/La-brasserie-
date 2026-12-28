@@ -2,6 +2,14 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.28.1
+- Correction : le jeu ne se fige plus au retour sur une île
+
+## 0.28.0
+- Jeu plus difficile : technologies, améliorations et commandes plus chères ou plus grosses
+- Îles : bâtiments plus chers, production plus lente, moins de terre utile, transport à reconstruire
+- Technologies et points propres à chaque île (Givre, Braise) ; recettes pils et stout à débloquer
+
 ## 0.27.2
 - Nouveau voilier à deux mâts, qui quitte le quai et revient du large
 - Les livraisons des îles accostent au port de départ
