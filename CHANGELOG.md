@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.31.0
+- Entrepôt : grenier à grain, cave et salle des trésors dessinés comme des ateliers
+
 ## 0.30.1
 - Correction : les points de technologie se gagnent de nouveau (anciennes parties)
 
