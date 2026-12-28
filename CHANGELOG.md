@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.30.1
+- Correction : les points de technologie se gagnent de nouveau (anciennes parties)
+
 ## 0.30.0
 - Entrepôt : trois salles (silos à malt, cave à fûts, grenier à trésors), agrandissables
 - Vente par quantité
