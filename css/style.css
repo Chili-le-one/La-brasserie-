@@ -8,7 +8,7 @@ body{background:var(--bg);color:var(--ink);font:14px Georgia,'Times New Roman',s
 header{background:linear-gradient(#8a5a2b,#54330f);color:#fff3d6;border-bottom:4px solid var(--gold);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
 h1{font:600 18px Georgia,serif}
 button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:12px;padding:6px 8px;box-shadow:0 3px 0 #0004}
-canvas{image-rendering:pixelated;image-rendering:crisp-edges;flex:1;min-height:0;width:100%;touch-action:none}
+canvas{flex:1;min-height:0;width:100%;touch-action:none}
 #help{padding:4px 12px;min-height:56px;text-align:center;font-size:13px}
 nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:var(--panel)}
 nav button{flex:1 0 18%;background:#e8d4a4;color:#3b2a14;border-color:#8a6a3a;padding:6px 0;font-size:11px}
