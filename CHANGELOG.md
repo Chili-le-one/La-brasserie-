@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.32.0
+- Ferme, malterie, brasserie et taverne au nouveau style médiéval
+- Affichage plus net
+
 ## 0.31.2
 - Les livraisons d’île déjà faites donnent leurs points Givre ou Braise
 - Une île débloquée ne redemande plus à l’être
