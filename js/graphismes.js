@@ -1,7 +1,7 @@
 /* ===== Images personnalisables : déposer un fichier portant ce nom dans le dossier images ===== */
 const BAT={farm:'champ',hop:'houblon',pump:'moulin',yeast:'levure',house:'malterie',brew:'brasserie',torr:'torrefaction',brewA:'ambree',stable:'ecurie',entrepot:'entrepot',taverne:'taverne'};
 const IMG={};
-for(const n of[...Object.values(BAT),'porteur','brouette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+'.png'}
+for(const n of[...Object.values(BAT),'porteur','brouette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+(['champ','malterie','brasserie','taverne'].includes(n)?'.svg':'.png')}
 /* bâtiment : image de 2 cases de large sur 2,2 de haut, centre de la case à 1,4 case du haut */
 const poser=(n,x,y)=>{if(!IMG[n])return false;g.drawImage(IMG[n],x-S,y-S*1.4,S*2,S*2.2);return true};
 const bati1=building;building=function(c,x,y){if(!room&&poser(BAT[c.t],x,y))return;return bati1(c,x,y)};

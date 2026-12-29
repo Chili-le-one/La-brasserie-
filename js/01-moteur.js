@@ -281,7 +281,7 @@ function step(G,h,dt){
 }
 
 const cv=$('c');let g=cv.getContext('2d'),cw=0,ch=0,S=30,ox=0,oy=0;
-new ResizeObserver(()=>{cw=cv.clientWidth;ch=cv.clientHeight;const r=1/Math.max(1,Math.round(Math.min(cw/10,ch/14)/22));cv.width=cw*r;cv.height=ch*r;g.setTransform(r,0,0,r,0,0)}).observe(cv);
+new ResizeObserver(()=>{cw=cv.clientWidth;ch=cv.clientHeight;const r=Math.min(devicePixelRatio||1,1.5);cv.width=cw*r;cv.height=ch*r;g.setTransform(r,0,0,r,0,0)}).observe(cv);
 function rect(x,y,w,col,r=0){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,w,r);g.fill()}
 const W_='#8a5a2e',M_='#8b959c',G_='#5c9a38',Y_='#e8b732',B_='#3f8fd0',K_='#4a3520',C_='#f6ead0',R_='#b4432c';
 const sack=c=>[['p',c,-3,-2,3,-2,4,4,-4,4],['r',c,-2,-4,4,2,1],['r',K_,-2,-2.3,4,.7]];
