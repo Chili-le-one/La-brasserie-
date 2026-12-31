@@ -69,3 +69,17 @@ header button{white-space:nowrap}h1,#stat{white-space:nowrap}#zones{display:flex
 #tal .titre{background:#5e3a1c;color:#ffe27a;padding:4px 0;font-size:12px}
 #tal .branche .noeud{margin-top:14px;position:relative;overflow:visible}
 #tal .branche .noeud:before{content:'';position:absolute;top:-16px;left:50%;height:14px;border-left:4px solid #2a170c;margin-left:-2px}
+/* ===== 0.33.0 : boiseries et parchemin ===== */
+body,button,h1,#help,header,#cmd,#save div,#save button{font-family:Georgia,'Times New Roman',serif!important}
+header,nav{background:repeating-linear-gradient(177deg,#0000 0 6px,#2e1d1040 6px 7px,#0000 7px 13px),linear-gradient(#9a6a3c,#5a3a1f);border:3px solid #2e1d10;box-shadow:inset 0 0 0 2px #d9a93f}
+header{border-radius:10px;margin:3px 4px}
+h1{background:#9c2f28;border:2px solid #d9a93f;box-shadow:0 0 0 2px #2e1d10;padding:2px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);color:#f6e6bd!important}
+nav{border-radius:12px;margin:3px 4px;position:relative}
+nav:before,nav:after{content:'';position:absolute;top:0;width:18px;height:18px;background:#4a4540;pointer-events:none}
+nav:before{left:0;clip-path:polygon(0 0,100% 0,40% 40%,0 100%)}
+nav:after{right:0;clip-path:polygon(0 0,100% 0,100% 100%,60% 40%)}
+nav button,header button,#save button{background:radial-gradient(#f0e2b8,#cfb073);color:#3b2715;border:2px solid #2e1d10;border-radius:10px;box-shadow:inset 0 0 0 2px #8a6531,0 3px 0 #1a0f05}
+nav .on{background:radial-gradient(#ffe9a0,#e0ac3a);box-shadow:inset 0 0 0 2px #9c2f28,0 3px 0 #1a0f05}
+#help,#cmd,#save div{background:radial-gradient(#eedfb4,#c8a86a);border:4px solid #6b4a2a;border-radius:8px;box-shadow:inset 0 0 0 1px #2e1d10,inset 0 0 14px #8a653188;color:#3b2715}
+#help{margin:0 4px;font-style:italic}
+nav img,#stat img,#cmd img{image-rendering:auto}
