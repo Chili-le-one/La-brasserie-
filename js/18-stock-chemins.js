@@ -15,7 +15,7 @@ const bati2=building;building=function(c,x,y){if(room||c.t!=='relais')return bat
 /* porteurs de taverne : une équipe à part, en violet */
 const navT=nav;nav=function(){navT();if(!menu||room||!s.tav)return;s.nt??=0;if(s.nt>=3)return;
  const b=document.createElement('button');b.textContent=`Porteur taverne ${s.nt+1}/3 · 200`;
- b.onclick=()=>{if(s.coins<200)return say('Il faut 200 pièces.');s.coins-=200;s.nt++;menu=false;hud();save();nav();say('Nouveau porteur en violet : il ne livre que la taverne.')};$('nav').appendChild(b)};
+ b.onclick=()=>{if(s.coins<200)return say('Il faut 200 pièces.');if(!reserveOk(200))return;s.coins-=200;s.nt++;menu=false;hud();save();nav();say('Nouveau porteur en violet : il ne livre que la taverne.')};$('nav').appendChild(b)};
 
 /* appui court sur un bâtiment : Priorité, Pause, Entrer */
 const fiche=document.createElement('div');fiche.id='fiche';fiche.hidden=true;document.body.appendChild(fiche);
@@ -155,7 +155,7 @@ function allerEtage(i){const c=room;c.autres??=[];c.e??=0;if(i===c.e)return;c.au
 const navE=nav;nav=function(){navE();if(!room)return;const c=room;c.autres??=[];c.e??=0;const n=c.autres.length||1;
  const ajout=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;$('nav').appendChild(b)};
  if(n>1)ajout(`Étage ${c.e+1}/${n} ⇅`,()=>allerEtage((c.e+1)%n));
- if(n<3)ajout(`+ Étage · ${PRIX_ETAGE[n-1]}`,()=>{const prix=PRIX_ETAGE[n-1];if(s.coins<prix)return say(`Il faut ${prix} pièces.`);s.coins-=prix;
+ if(n<3)ajout(`+ Étage · ${PRIX_ETAGE[n-1]}`,()=>{const prix=PRIX_ETAGE[n-1];if(s.coins<prix)return say(`Il faut ${prix} pièces.`);if(!reserveOk(prix))return;s.coins-=prix;
   if(c.autres.length<1)c.autres=[null];c.autres.push({g:{},workers:[]});allerEtage(c.autres.length-1);hud();say('Nouvel étage : installe tes machines.')})};
 nav();
 
@@ -164,7 +164,7 @@ const PRIX_MACHINE={mill:20,soak:30,germ:40,kiln:50,mash:40,boil:50,ferm:60,roas
 const prixMachine=t=>{let n=0;for(const g of[room.g,...(room.autres||[]).filter(Boolean).map(f=>f.g)])for(const c of Object.values(g))if(c.t===t)n++;return Math.round(PRIX_MACHINE[t]*1.5**n)};
 const tapM=tap;tap=function(x,y){if(!room)return tapM(x,y);const h=room,k=x+','+y,avant=h.g[k];
  if(tool==='del'){tapM(x,y);if(avant&&!h.g[k]&&avant.paye){s.coins+=avant.paye;hud();save()}return}
- if(!PRIX_MACHINE[tool]||avant)return tapM(x,y);const t=tool,prix=prixMachine(t);if(s.coins<prix)return say(`Il faut ${prix} pièces.`);
+ if(!PRIX_MACHINE[tool]||avant)return tapM(x,y);const t=tool,prix=prixMachine(t);if(s.coins<prix)return say(`Il faut ${prix} pièces.`);if(!reserveOk(prix,t))return;
  tapM(x,y);if(h.g[k]&&h.g[k].t===t){h.g[k].paye=prix;s.coins-=prix;hud();save();nav()}};
 const navM=nav;nav=function(){navM();if(!room)return;for(const b of $('nav').children)for(const t in PRIX_MACHINE)if(T[t]&&b.textContent.trim()===T[t].n)b.append(` · ${prixMachine(t)}`)};
 /* salle réduite : ce qui dépasse est retiré et remboursé, les ouvriers sont replacés */

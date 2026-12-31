@@ -21,7 +21,7 @@ const NIV={farm:[150,400],hop:[150,400],houblonf:[150,400],houblona:[150,400],pu
 const fiche29=ouvrirFiche;ouvrirFiche=function(k){fiche29(k);const c=s.map[k],p=NIV[c.t];if(!p)return;const n=c.lvl||0;
  const d=document.createElement(n<2?'button':'div'),prix=n<2?p[n]*(s.ile?3:1):0;
  d.textContent=n<2?`Niveau ${n+2} · ${prix}`:'Niveau maximum';d.style.cssText='padding:8px 12px;font:inherit;font-size:14px;background:#ffd23f;color:#2a170c;border:3px solid #2a1c0e';
- if(n<2)d.onclick=()=>{if(s.coins<prix)return say(`Il faut ${prix} pièces.`);s.coins-=prix;c.lvl=n+1;hud();save();fermerFiche();say(`${T[c.t].n} niveau ${n+2} : plus rapide, plus de réserve.`)};
+ if(n<2)d.onclick=()=>{if(s.coins<prix)return say(`Il faut ${prix} pièces.`);if(!reserveOk(prix))return;s.coins-=prix;c.lvl=n+1;hud();save();fermerFiche();say(`${T[c.t].n} niveau ${n+2} : plus rapide, plus de réserve.`)};
  fiche.appendChild(d);
  fiche.style.top=Math.max(4,Math.min(innerHeight-fiche.offsetHeight-4,parseFloat(fiche.style.top)))+'px'};
 

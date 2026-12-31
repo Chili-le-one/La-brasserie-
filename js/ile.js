@@ -76,7 +76,7 @@ const tapI=tap;tap=function(x,y){if(!room&&x>=0&&y>=0&&x<20&&y<42){const z=zoneD
    if(!s.own.some(o=>Math.abs(o%2-z%2)+Math.abs((o>>1)-(z>>1))===1))return say(`Parcelle « ${nomZone(z)} » : achète d’abord une parcelle voisine.`);
    if(visee!==z||Date.now()-quand>4000){visee=z;quand=Date.now();return say(`Parcelle « ${nomZone(z)} » : ${prix} pièces. Retouche-la pour l’acheter.`)}
    if(s.coins<prix)return say(`Il faut ${prix} pièces pour cette parcelle.`);
-   s.coins-=prix;s.own.push(z);s.z=s.own.length;visee=-1;bgCle='';hud();save();return say(`Parcelle « ${nomZone(z)} » achetée.`)}}
+   if(!reserveOk(prix))return;s.coins-=prix;s.own.push(z);s.z=s.own.length;visee=-1;bgCle='';hud();save();return say(`Parcelle « ${nomZone(z)} » achetée.`)}}
  return tapI(x,y)};
 document.head.insertAdjacentHTML('beforeend','<style>#zones{display:none!important}canvas{background:#2f86b8}</style>');
 bgCle='';hud();

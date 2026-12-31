@@ -2,7 +2,7 @@
 /* ===== Champs à semer soi-même sur les terrains achetés ===== */
 s.plant??={};const SEMIS=5,CULT={sorge:['o','Semer orge'],shoublon:['h','Planter houblon'],spre:['p','Clôturer un pré']};
 function semer(x,y){const k=x+','+y,c=CULT[tool][0];if(!owned(x,y)||isHub(x,y)||river(x,y)||s.map[k]||s.plant[k]===c||(s.tav&&k==='18,10'))return false;
- if(s.coins<SEMIS){say(`Il faut ${SEMIS} pièces par case.`);return false}s.coins-=SEMIS;s.plant[k]=c;bgCle='';hud();save();return true}
+ if(s.coins<SEMIS){say(`Il faut ${SEMIS} pièces par case.`);return false}if(!reserveOk(SEMIS,tool))return false;s.coins-=SEMIS;s.plant[k]=c;bgCle='';hud();save();return true}
 function arracher(x,y){const k=x+','+y;if(!s.plant[k]||s.map[k])return false;delete s.plant[k];s.coins+=SEMIS;bgCle='';hud();save();return true}
 const tap3=tap;tap=function(x,y){const c=s.map[x+','+y];if(!room){
   if(CULT[tool]&&(!c||c.t==='belt')){if(!semer(x,y)&&!s.plant[x+','+y])say('On sème sur l’herbe libre de tes terrains.');return}

@@ -9,11 +9,11 @@ let armed=0;
 function upgrade(){if(room){const n=room.level||1,prix=[200,450,800,1400][n-1];if(!prix)return say('Atelier au niveau maximum : 6 ouvriers.');
  if(Date.now()-armed>4000){armed=Date.now();return say(`Niveau ${n+1} : un ouvrier de plus pour ${prix} pièces. Retouche pour confirmer.`)}
  if(s.coins<prix)return say(`Il faut ${prix} pièces (tu en as ${s.coins}).`);
- armed=0;s.coins-=prix;room.level=n+1;ensureWorkers(room);hud();save();return say(`Atelier niveau ${room.level} : ${room.workers.length} ouvriers.`)}
+ if(!reserveOk(prix))return;armed=0;s.coins-=prix;room.level=n+1;ensureWorkers(room);hud();save();return say(`Atelier niveau ${room.level} : ${room.workers.length} ouvriers.`)}
  const a=LV[s.tl],b=LV[s.tl+1];if(!b)return say(`Transport au maximum : ${a.n}, charge ${a.cap}.`);
  if(Date.now()-armed>4000){armed=Date.now();return say(`Actuel : ${a.n} (charge ${a.cap}). Retouche pour avoir ${b.n} (charge ${b.cap}) : ${b.prix} pièces.`)}
  if(s.coins<b.prix)return say(`Il faut ${b.prix} pièces.`);
- armed=0;s.coins-=b.prix;s.tl++;hud();save();say(`Nouveau transport : ${b.n}, charge ${b.cap}.`)}
+ if(!reserveOk(b.prix))return;armed=0;s.coins-=b.prix;s.tl++;hud();save();say(`Nouveau transport : ${b.n}, charge ${b.cap}.`)}
 const xy=k=>k.split(',').map(Number),path=k=>s.map[k]?.t==='belt';
 function access(k){const cells=k==='depot'?['3,6','4,6','3,7','4,7']:k==='taverne'?['18,10']:[k],out=new Set();
  for(const c of cells){const[x,y]=xy(c);for(const[dx,dy]of D){const n=(x+dx)+','+(y+dy);if(path(n))out.add(n)}}return out}

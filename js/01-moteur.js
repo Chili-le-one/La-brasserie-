@@ -344,7 +344,7 @@ function tap(x,y){const G=grid(),k=x+','+y,c=G[k];
  if(!free(x,y))return;
  if(c){if(tool=='belt')c.d=(c.d+1)%4;return}
  if(tool!='belt'&&!fits(tool,x,y))return say(T[tool].help);
- if(!room&&COST[tool]){if(s.coins<COST[tool])return say(`Il faut ${COST[tool]} pièces.`);s.coins-=COST[tool]}
+ if(!room&&COST[tool]){if(s.coins<COST[tool])return say(`Il faut ${COST[tool]} pièces.`);if(!reserveOk(COST[tool],tool))return;s.coins-=COST[tool]}
  if(tool==='none')return;G[k]=make(tool,0);if(tool==='belt'&&!room)D.forEach(([dx,dy],i)=>{const o=G[(x+dx)+','+(y+dy)];if(o?.t==='belt'){link(G[k],i);link(o,(i+2)%4)}});hud()}
 function drag(a,b){let[x,y]=a;const G=grid();while(x!=b[0]||y!=b[1]){const d=x<b[0]?0:x>b[0]?2:y<b[1]?1:3,nx=x+D[d][0],ny=y+D[d][1];
  if(tool=='del'){for(const k of[x+','+y,nx+','+ny])if(G[k]&&!WS[G[k].t]){s.coins+=COST[G[k].t]||0;delete G[k];hud()}}

@@ -58,14 +58,14 @@ function peindre(){if(!type30)return;const t=type30,r=s.salles[t],nb=6+3*r.taill
 function barre(){const t=type30,r=s.salles[t];bas30.innerHTML='';
  const b=(html,fn,on)=>{const e=document.createElement('button');e.innerHTML=html;e.onclick=fn;if(on)e.className='on';e.style.padding='10px 4px';bas30.appendChild(e)};
  b(`${STOCKS[t][0]} · ${STOCKS[t][1]}`,()=>{achat30=!achat30;pris30=null;aide30.textContent=achat30?'Touche une case libre pour poser.':'';barre();peindre()},achat30);
- if(r.taille<2){const p=SALLES30[t][2][r.taille];b(`Agrandir · ${p}`,()=>{if(s.coins<p)return aide30.textContent=`Il faut ${p} pièces.`;if(!confirme30('agr'+t))return aide30.textContent=`Agrandir pour ${p} pièces ? Retouche.`;s.coins-=p;avant=s.coins;r.taille++;hud();save();barre();peindre()})}}
+ if(r.taille<2){const p=SALLES30[t][2][r.taille];b(`Agrandir · ${p}`,()=>{if(s.coins<p)return aide30.textContent=`Il faut ${p} pièces.`;if(!confirme30('agr'+t))return aide30.textContent=`Agrandir pour ${p} pièces ? Retouche.`;if(!reserveOk(p))return;s.coins-=p;avant=s.coins;r.taille++;hud();save();barre();peindre()})}}
 function ouvrirSalle(t){type30=t;pris30=null;achat30=false;fermerPanneau();salle30.style.display='flex';
  aide30.textContent=`${SALLES30[t][0]} : chaque objet augmente la place. Touche-en un pour le déplacer.`;barre();peindre()}
 toile.onclick=e=>{const t=type30,r=s.salles[t],B=toile.getBoundingClientRect(),X=(e.clientX-B.left)*96/B.width,Y=(e.clientY-B.top)*toile.height/B.height;if(Y<16)return;
  const i=Math.floor(Y/32-.5)*3+Math.floor(X/32);if(i<0||i>=6+3*r.taille)return;
  if(r.cases.includes(i))pris30=pris30===i?null:i;
  else if(pris30!==null){r.cases[r.cases.indexOf(pris30)]=i;pris30=null;save()}
- else if(achat30){const p=STOCKS[t][1];if(s.coins<p)return aide30.textContent=`Il faut ${p} pièces.`;s.coins-=p;avant=s.coins;r.cases.push(i);s.stock[t]=r.cases.length-1;achat30=false;aide30.textContent=`${STOCKS[t][0]} posé.`;hud();save();barre()}
+ else if(achat30){const p=STOCKS[t][1];if(s.coins<p)return aide30.textContent=`Il faut ${p} pièces.`;if(!reserveOk(p))return;s.coins-=p;avant=s.coins;r.cases.push(i);s.stock[t]=r.cases.length-1;achat30=false;aide30.textContent=`${STOCKS[t][0]} posé.`;hud();save();barre()}
  peindre()};
 salle30.querySelector('header button').onclick=()=>{salle30.style.display='none';type30=null};
 setInterval(peindre,1000);
