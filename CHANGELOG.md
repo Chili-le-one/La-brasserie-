@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.33.0
+- Boutons, menus et icônes au style médiéval
+
 ## 0.32.0
 - Ferme, malterie, brasserie et taverne au nouveau style médiéval
 - Affichage plus net
