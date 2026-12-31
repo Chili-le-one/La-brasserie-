@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.33.1
+- Correction : les nouvelles icônes ne se chargeaient pas
+
 ## 0.33.0
 - Boutons, menus et icônes au style médiéval
 
