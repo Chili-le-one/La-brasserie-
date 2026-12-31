@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.34.0
+- Confirmation avant un achat qui empêcherait de produire la commande en cours
+- Tutoriel : un bâtiment supprimé est remboursé en entier, machines comprises
+- Avance de secours de l’entrepôt, retenue à 25 % sur les livraisons
+
 ## 0.33.1
 - Correction : les nouvelles icônes ne se chargeaient pas
 
