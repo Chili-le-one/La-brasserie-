@@ -2,6 +2,13 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.34.1
+- Ferme, malterie et brasserie moins grandes
+- La roue du moulin est du côté de la rivière
+- Bâtiments non coupés au bord de la mer
+- Montagnes assombries la nuit
+- Îles : plus de lanternes sans taverne
+
 ## 0.34.0
 - Confirmation avant un achat qui empêcherait de produire la commande en cours
 - Tutoriel : un bâtiment supprimé est remboursé en entier, machines comprises
