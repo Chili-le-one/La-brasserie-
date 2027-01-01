@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.36.0
+- Transporteur, brouette et charrette à cheval redessinés
+- Port : ponton décoré
+
 ## 0.35.0
 - Torréfaction, brasserie ambrée, écurie, entrepôt, ferme à houblon et moulin au style médiéval
 - Nouvelles montagnes
