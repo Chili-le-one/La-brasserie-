@@ -48,9 +48,11 @@ function navire(x,y,cote,p,sens){const i=SPR.voilier;if(!i)return;const larg=S*3
  g.save();g.imageSmoothingEnabled=false;g.translate(X,Y);g.scale(cap,1);g.rotate(.04*Math.sin(time*1.7));g.drawImage(i,Math.floor(time*2)%2*84,0,84,76,-larg/2,-h/2,larg,h);g.restore()}
 function quai(cx,cy){const u=S/10,x=ox+(cx+.5)*S,y=oy+(cy+.5)*S,[dx,dy]=[[-1,0],[1,0],[0,-1],[0,1]].find(([a,b])=>!terre(cx+a,cy+b))||[-1,0],px=dy?1:0,py=dx?1:0;
  g.save();g.filter=assombri();
- for(let i=0;i<8;i++){const X=x+dx*i*u*2.2,Y=y+dy*i*u*2.2;box(X-u*(px?4:1.2),Y-u*(py?4:1.2),u*(px?8:2.3),u*(py?8:2.3),i%2?'#ac7a4c':'#8a5c38');
-  if(i%3===1)for(const k of[-1,1])box(X+px*k*u*4-u,Y+py*k*u*4-u,u*2,u*3,'#46301e')}
- for(const[a,b]of[[-3,-1],[0,1],[-2,2]]){box(x+a*u,y+b*u,u*3,u*3.2,'#3c281c');box(x+a*u+u*.4,y+b*u+u*.4,u*2.2,u*2.4,'#80522e')}
+ const K='#2e1d10',R=(a,b,w,h,c)=>{box(a-u*.35,b-u*.35,w+u*.7,h+u*.7,K);box(a,b,w,h,c)};
+ for(let i=0;i<8;i++){const X=x+dx*i*u*2.2,Y=y+dy*i*u*2.2;R(X-u*(px?4:1),Y-u*(py?4:1),u*(px?8:2),u*(py?8:2),i%2?'#b98452':'#a9713a')}
+ for(const i of[1,4,7])for(const k of[-1,1]){const X=x+dx*i*u*2.2+px*k*u*4.4,Y=y+dy*i*u*2.2+py*k*u*4.4;disc(X,Y,u*1.3,K);disc(X,Y,u*.9,'#8a5a2e');if(i<7)line('#d9c7a0',u*.4,X,Y,X+dx*u*6.6,Y+dy*u*6.6)}
+ for(const[a,b]of[[-3,-2],[0,0]]){R(x+a*u,y+b*u,u*2.6,u*3,'#80522e');box(x+a*u,y+b*u+u*.6,u*2.6,u*.4,K);box(x+a*u,y+b*u+u*2,u*2.6,u*.4,K)}
+ disc(x+u*2,y-u*2.5,u*1.7,K);disc(x+u*2,y-u*2.5,u*1.3,'#c9a670');line(K,u*.5,x-u*3.5,y+u*3,x-u*3.5,y-u*1);disc(x-u*3.5,y-u*1.6,u,'#ffd23f');
  const[ex,ey]=[[-2,0],[-2,1],[2,0],[2,1],[-3,1],[-2,2],[-3,2],[-4,2],[3,1]].find(([a,b])=>cy+b>=1&&cx+a>=0&&!terre(cx+a,cy+b)&&!river(cx+a,cy+b))||[dx*2,dy*2];
  for(const[p,sens,rang]of bateaux())navire(x+ex*S+(ex<0?-S:S)*.5,y+ey*S-S*.3+rang*S*2.2,ex<0?-1:1,p,sens);
  g.restore()};

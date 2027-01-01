@@ -14,7 +14,7 @@ draw=function(){CQ.length=0;draw1();
  const f=Math.floor(time*8)%4,bob=f%2?-1:0;CQ.sort((a,b)=>a[2]-b[2]);
  for(const[k,x,y,d,m,w]of CQ){const X=Math.round(x*r2),Y=Math.round(y*r2);
   if(m!=null){walker(k,X,Y,d,m,w);continue}
-  if(d%2==0){const dx=X-23,dy=Y-14;og.save();og.translate(d==2?X:X,Y);if(d==2)og.scale(-1,1);og.drawImage(CS,f*46,0,46,26,-23,-14,46,26);og.restore()}
+  if(d%2==0){const dx=X-23,dy=Y-14;og.save();og.translate(d==2?X:X,Y);if(d==2)og.scale(-1,1);if(typeof IMG!=='undefined'&&IMG.charrette){const w=IMG.charrette.width/2;og.imageSmoothingEnabled=true;og.drawImage(IMG.charrette,(f%2)*w,0,w,IMG.charrette.height,-23,-14,46,26)}else og.drawImage(CS,f*46,0,46,26,-23,-14,46,26);og.restore()}
   else{og.save();og.translate(X,Y);if(d==3)og.scale(1,-1);og.drawImage(CD,f*16,0,16,34,-8,-17,16,34);og.restore()}
   const cx=d%2==0?X+(d==2?14:-14):X,cy=d%2==0?Y-8+bob:Y+(d==3?8.5:-8.5),gm=g;g=og;og.setTransform(1,0,0,1,0,0);
   try{if(k)art(ICON[k],cx,cy,11)}catch(e){}g=gm}}

@@ -1,7 +1,7 @@
 /* ===== Images personnalisables : déposer un fichier portant ce nom dans le dossier images ===== */
 const BAT={farm:'champ',hop:'houblon',pump:'moulin',yeast:'levure',house:'malterie',brew:'brasserie',torr:'torrefaction',brewA:'ambree',stable:'ecurie',entrepot:'entrepot',taverne:'taverne'};
 const IMG={};
-for(const n of[...Object.values(BAT),'montagne','porteur','brouette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+(['champ','malterie','brasserie','taverne','torrefaction','ambree','ecurie','entrepot','houblon','moulin','montagne'].includes(n)?'.svg':'.png')}
+for(const n of[...Object.values(BAT),'montagne','porteur','brouette','charrette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+(['champ','malterie','brasserie','taverne','torrefaction','ambree','ecurie','entrepot','houblon','moulin','montagne'].includes(n)?'.svg':'.png')}
 /* bâtiment : image de 2 cases de large sur 2,2 de haut, centre de la case à 1,4 case du haut */
 const LARG={champ:1,malterie:1.4,brasserie:1.4,torrefaction:1.4,ambree:1.4,ecurie:1.4,houblon:1,moulin:1.4};
 const poser=(n,x,y)=>{if(!IMG[n])return false;const l=LARG[n];
@@ -10,7 +10,7 @@ const bati1=building;building=function(c,x,y){if(!room&&poser(BAT[c.t],x,y))retu
 const depot1=depot;depot=function(){if(!poser('entrepot',ox+4*S,oy+7*S))depot1()};
 /* porteur : deux images de marche côte à côte, chacune de 16 x 24 pixels, tournée vers la droite */
 const marche=walker;walker=function(k,X,Y,d,m,f){if(!IMG.porteur)return marche(k,X,Y,d,m,f);og.save();og.translate(X,Y);if(d===2)og.scale(-1,1);
- og.drawImage(IMG.porteur,(f||0)*16,0,16,24,-8,-12,16,24);if(m){if(IMG.brouette)og.drawImage(IMG.brouette,4,0);else sprite(BARROW,4,0)}og.restore();
+ const w=IMG.porteur.width/2;og.imageSmoothingEnabled=true;og.drawImage(IMG.porteur,(f||0)*w,0,w,IMG.porteur.height,-8,-12,16,24);if(m){if(IMG.brouette)og.drawImage(IMG.brouette,3,0,12,12);else sprite(BARROW,4,0)}og.restore();
  if(k){const v=g;g=og;og.setTransform(1,0,0,1,0,0);art(ICON[k],X,Y-15,10);g=v}};
 /* toucher le haut d'un dessin choisit le bâtiment de la case du dessous */
 const tapToit=tap;tap=function(x,y){if(!room&&tool==='none'&&!s.map[x+','+y]&&!isHub(x,y)){const b=s.map[x+','+(y+1)];if(b&&b.t!=='belt')return tapToit(x,y+1)}return tapToit(x,y)};
