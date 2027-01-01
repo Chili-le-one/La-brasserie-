@@ -2,6 +2,12 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.35.0
+- Torréfaction, brasserie ambrée, écurie, entrepôt, ferme à houblon et moulin au style médiéval
+- Nouvelles montagnes
+- Compteurs plus petits, cachés quand le stock est vide ; un « ! » pour les ingrédients manquants
+- Toucher le toit d’un bâtiment le sélectionne
+
 ## 0.34.1
 - Ferme, malterie et brasserie moins grandes
 - La roue du moulin est du côté de la rivière
