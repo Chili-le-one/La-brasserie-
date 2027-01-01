@@ -27,15 +27,14 @@ const fiche29=ouvrirFiche;ouvrirFiche=function(k){fiche29(k);const c=s.map[k],p=
 
 /* moulin à eau : maison et grande roue à aubes ; points jaunes = niveau */
 const bati29=building;building=function(c,x,y){
- if(room||c.t!=='pump'){bati29(c,x,y)}else{const u=S/14,Y=y;y-=S*.5;
-  const cx=Math.round((x-ox)/S-.5),cy=Math.round((Y-oy)/S-.5),droite=river(cx+1,cy),gauche=!droite&&river(cx-1,cy),bas=!droite&&!gauche&&river(cx,cy+1),haut=!droite&&!gauche&&!bas&&river(cx,cy-1);
+ if(room||c.t!=='pump'){bati29(c,x,y)}else{
+  const cx=Math.round((x-ox)/S-.5),cy=Math.round((y-oy)/S-.5),droite=river(cx+1,cy),gauche=!droite&&river(cx-1,cy),bas=!droite&&!gauche&&river(cx,cy+1),haut=!droite&&!gauche&&!bas&&river(cx,cy-1);
   g.save();if(gauche){g.translate(2*x,0);g.scale(-1,1)}
-  box(x-u*7,y-u*3,u*9,u*9,'#2a170c');box(x-u*6,y-u*2,u*7,u*7,'#d9c7a0');box(x-u*4,y+u*1,u*3,u*4,'#5b3a20');
-  for(let i=0;i<5;i++)box(x-u*(8-i),y-u*(3+i),u*(11-2*i),u*1.2,i%2?'#8a3a28':'#a9492f');
-  const wx=x+u*(haut?4.5:3.5),wy=y+u*(bas?11:haut?-1:2);disc(wx,wy,u*5,'#2a170c');disc(wx,wy,u*4.2,'#8a5a2e');disc(wx,wy,u*2.8,'#3f9fd4');
-  for(let i=0;i<8;i++){const t=time*1.5+i*Math.PI/4,cx=Math.cos(t),cy=Math.sin(t);
-   for(let r=1;r<=5;r++)box(wx+cx*u*r-u*.5,wy+cy*u*r-u*.5,u,u,'#6e4a26');box(wx+cx*u*5-u,wy+cy*u*5-u,u*2,u*2,'#c99a4a')}
-  disc(wx,wy,u*1.2,'#2a170c');box(wx-u*5.5,wy+u*4.5,u*10,u,'#a9e0f2');g.restore()}
+  poser('moulin',x,y);
+  const wx=x+S*(bas?0:.36),wy=y+S*(haut?-.55:bas?.42:.14),r=S*.34,u=S/14;
+  disc(wx,wy,r+u*.5,'#2e1d10');disc(wx,wy,r,'#8a5a2e');disc(wx,wy,r*.7,'#3f9fd4');
+  for(let i=0;i<8;i++){const t=time*1.5+i*Math.PI/4,X=wx+Math.cos(t)*r,Y=wy+Math.sin(t)*r;line('#6e4a26',u,wx,wy,X,Y);disc(X,Y,u,'#a9783f')}
+  disc(wx,wy,u*1.4,'#2e1d10');box(wx-r,wy+r,r*2,u,'#a9e0f2');g.restore()}
  if(!room)for(let i=0;i<(c.lvl||0);i++)box(x-S*.45+i*S*.18,y-S*(c.t==='pump'?.45:.55),S*.13,S*.13,'#ffd23f')};
 
 /* ateliers : 4 colonnes au niveau 1, puis 5 et 6 ; les ateliers déjà équipés gardent leur taille */

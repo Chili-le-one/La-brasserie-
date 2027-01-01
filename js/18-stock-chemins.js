@@ -39,7 +39,7 @@ const drawF=draw;draw=function(){drawF();if(room||cw<20||ch<20)return;if(s.prio&
   if(c.pause){box(X-S*.3,Y+S*.2,S*.6,S*.6,'#2a170c');box(X-S*.17,Y+S*.3,S*.12,S*.4,'#fff');box(X+S*.05,Y+S*.3,S*.12,S*.4,'#fff')}}};
 $('in').style.display='none'; /* « Entrer » est maintenant dans la fiche du bâtiment */
 
-var prioritaire=false;const badge0=badge;badge=function(cx,cy,item,n,full){if(prioritaire){const u=Math.max(1.4,S/15),w=u*17,h=u*9,
+var prioritaire=false;const badge0=badge;badge=function(cx,cy,item,n,full){if(prioritaire){const u=Math.max(.8,S/30),w=u*17,h=u*9,
  X=Math.max(ox+w/2+u,Math.min(cx,ox+W()*S-w/2-u)),Y=Math.min(cy,oy+H()*S-h/2-u),e=Math.max(2.5,u*1.8);box(X-w/2-u-e,Y-h/2-u-e,w+2*(u+e),h+2*(u+e),'#ffd23f')}return badge0(cx,cy,item,n,full)};
 
 /* ===== Panneaux avec croix : construction, entrepôt, partie ===== */
