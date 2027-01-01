@@ -3,7 +3,9 @@ const BAT={farm:'champ',hop:'houblon',pump:'moulin',yeast:'levure',house:'malter
 const IMG={};
 for(const n of[...Object.values(BAT),'porteur','brouette']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+(['champ','malterie','brasserie','taverne'].includes(n)?'.svg':'.png')}
 /* bâtiment : image de 2 cases de large sur 2,2 de haut, centre de la case à 1,4 case du haut */
-const poser=(n,x,y)=>{if(!IMG[n])return false;g.drawImage(IMG[n],x-S,y-S*1.4,S*2,S*2.2);return true};
+const LARG={champ:1,malterie:1.4,brasserie:1.4};
+const poser=(n,x,y)=>{if(!IMG[n])return false;const l=LARG[n];
+ if(l)g.drawImage(IMG[n],x-S*l/2,y+S*(.45-1.1*l),S*l,S*1.1*l);else g.drawImage(IMG[n],x-S,y-S*1.4,S*2,S*2.2);return true};
 const bati1=building;building=function(c,x,y){if(!room&&poser(BAT[c.t],x,y))return;return bati1(c,x,y)};
 const depot1=depot;depot=function(){if(!poser('entrepot',ox+4*S,oy+7*S))depot1()};
 /* porteur : deux images de marche côte à côte, chacune de 16 x 24 pixels, tournée vers la droite */

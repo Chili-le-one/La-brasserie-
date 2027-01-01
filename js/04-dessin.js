@@ -10,6 +10,6 @@ terrain=function(x,y,px,py){terrain0(x,y,px,py);if(room||field(x,y)||hops(x,y)||
  if(r>.86){const a=px+rn(x,y,61)*S*.8,b=py+rn(x,y,62)*S*.8,c=['#ff5a4a','#ffe45a','#ffffff','#c77ae0'][Math.floor(r*40)%4];box(a,b,u*.5,u*.5,c);box(a+u*.9,b+u*.6,u*.5,u*.5,c)}};
 
 const draw0=draw;
-draw=function(){draw0();if(cw<20||ch<20)return;const m=S*.07;
+draw=function(){draw0();if(!room||cw<20||ch<20)return;const m=S*.07;
  for(let i=1;i<=5;i++){const t=i*m,c='rgba(35,18,0,.07)';box(ox,oy,W()*S,t,c);box(ox,oy+H()*S-t,W()*S,t,c);box(ox,oy,t,H()*S,c);box(ox+W()*S-t,oy,t,H()*S,c)}
  box(ox,oy,W()*S,H()*S,'rgba(255,165,60,.07)')};
