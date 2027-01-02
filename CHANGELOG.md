@@ -2,6 +2,10 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.37.1
+- Transporteurs et charrettes nets, déplacements plus fluides
+- Marche du porteur et du cheval animée, roue qui tourne
+
 ## 0.37.0
 - Dessins validés : torréfaction, ferme à houblon, écurie, entrepôt, transporteur et charrette (mêmes dimensions)
 
