@@ -2,6 +2,9 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.37.0
+- Dessins validés : torréfaction, ferme à houblon, écurie, entrepôt, transporteur et charrette (mêmes dimensions)
+
 ## 0.36.0
 - Transporteur, brouette et charrette à cheval redessinés
 - Port : ponton décoré
