@@ -84,6 +84,7 @@ function porters(dt){const L=LV[s.tl],start=[...access('depot')];if(!start.lengt
  if(s.tav){s.tavDebut??=s.step;const d=Math.min(3,Math.floor((s.step-s.tavDebut)/3));}
  while(s.cr.filter(w=>!w.cheval&&!w.tav).length<L.nb){const[x,y]=xy(start[s.cr.length%start.length]);s.cr.push({x:x+.5,y:y+.5,path:[],job:null,carry:null,d:0,anim:0})}
  for(const w of s.cr){
+  if(!s.ile&&typeof terreIci==='function'&&!terreIci(Math.floor(w.x),Math.floor(w.y))){const k=here(w);if(s.map[k]?.t==='belt')delete s.map[k];const[x,y]=xy(start[0]);w.x=x+.5;w.y=y+.5;w.path=[];w.job=null}
   if(!path(here(w))){const[x,y]=xy(start[0]);w.x=x+.5;w.y=y+.5;w.path=[];w.job=null}
   if(!w.job){if((w.repos-=dt)>0)continue;plan(w);if(!w.job){w.repos=.4;continue}}
   let left=dt*transport(w).v*(1-(a('lanternes')?.15:.35)*nuit());

@@ -16,5 +16,7 @@ const marche=walker;walker=function(k,X,Y,d,m,f){if(!IMG.porteur)return marche(k
 const tapToit=tap;tap=function(x,y){if(!room&&tool==='none'&&!s.map[x+','+y]&&!isHub(x,y)){const b=s.map[x+','+(y+1)];if(b&&b.t!=='belt')return tapToit(x,y+1)}return tapToit(x,y)};
 /* arbres dessinés à partir des images validées */
 for(const n of['arbre','sapin']){const i=new Image();i.onload=()=>{IMG[n]=i;bgCle=''};i.src='images/'+n+'.png'}
-const arbrePix=tree;tree=function(x,y,u){const i=IMG[Math.round(x/u/10+y/u/10)%2?'sapin':'arbre'];if(!i||s.ile)return arbrePix(x,y,u);
+const arbrePix=tree;tree=function(x,y,u){const cx=Math.floor((x+u-ox)/S),cy=Math.floor((y-oy)/S);
+ if(typeof terreIci==='function')for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(!terreIci(cx+a,cy+b))return;
+ const i=IMG[(cx+cy*3)%5<2?'sapin':'arbre'];if(!i||s.ile)return arbrePix(x,y,u);
  const l=u*7,h=l*i.height/i.width;g.save();g.imageSmoothingEnabled=true;g.drawImage(i,x+u-l/2,y+u*.6-h,l,h);g.restore()};

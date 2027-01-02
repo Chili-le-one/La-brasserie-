@@ -51,18 +51,28 @@ for(const[k,c]of Object.entries(s.map)){const[x,y]=xy(k);
  if(c.t==='farm'&&!field(x,y)||c.t==='hop'&&!hops(x,y)||c.t!=='belt'&&river(x,y)||c.t==='pump'&&!bank(x,y)){s.coins+=COST[c.t]||0;delete s.map[k]}}
 coudre();save();
 const cote=document.createElement('canvas');let cleCote='';
+const terreIci=(x,y)=>x>=0&&y>=0&&x<20&&y<42?sol(x,y)||garde(x,y)||river(x,y):rivage(x+.5,y+.5)<.96;
 function peindreCote(){cote.width=cv.width;cote.height=cv.height;const c=cote.getContext('2d');c.setTransform(g.getTransform());const p=Math.max(3,S/3);
- /* côte lisse : des ronds qui se chevauchent, écume puis sable, la terre étant découpée au milieu */
- const terreIci=(x,y)=>x>=0&&y>=0&&x<20&&y<42?sol(x,y)||garde(x,y)||river(x,y):rivage(x+.5,y+.5)<.96;
+ /* côte : un seul trait continu qui suit le bord de la terre, légèrement irrégulier */
+ const x0=Math.floor(-ox/S)-3,x1=Math.ceil((cw-ox)/S)+3,y0=Math.floor(-oy/S)-3,y1=Math.ceil((ch-oy)/S)+3,dedans=(x,y)=>x>=x0&&y>=y0&&x<x1&&y<y1&&terreIci(x,y),bords=new Map();
+ const bord=(a,b,d,e)=>{const k=a+','+b;if(!bords.has(k))bords.set(k,[]);bords.get(k).push([d,e])};
  c.fillStyle='#2f86b8';c.fillRect(0,0,cw,ch);
- const T0=[],bord=[];for(let y=Math.floor(-oy/S)-1;y<(ch-oy)/S+1;y++)for(let x=Math.floor(-ox/S)-1;x<(cw-ox)/S+1;x++){
-  if(!terreIci(x,y)){if(rn(x,y,5)>.86){c.fillStyle='#58b4de';c.beginPath();c.roundRect(ox+(x+.2)*S,oy+(y+.5)*S,S*.6,S*.09,S*.05);c.fill()}continue}
-  let cote_=false;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(!terreIci(x+i,y+j))cote_=true;
-  const q=[x,y,ox+(x+.5+(rn(x,y,7)-.5)*.14)*S,oy+(y+.5+(rn(x,y,8)-.5)*.14)*S,x>=0&&y>=0&&x<20&&y<42];T0.push([q,cote_]);if(cote_)bord.push(q)}
- const rond=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
- for(const[r,col]of[[.98,'#8fd0ea'],[.84,'#ebcf94']])for(const q of bord)rond(q[2],q[3],S*r,col);
- c.globalCompositeOperation='destination-out';for(const[q,b]of T0)if(q[4]){if(b)rond(q[2],q[3],S*.68,'#000');else{c.fillStyle='#000';c.fillRect(ox+q[0]*S-1,oy+q[1]*S-1,S+2,S+2)}}
- c.globalCompositeOperation='source-over';for(const[q]of T0)if(!q[4])rond(q[2],q[3],S*.72,'#76ad43');
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(!dedans(x,y)){if(rn(x,y,5)>.86){c.fillStyle='#58b4de';c.fillRect(ox+(x+.2)*S,oy+(y+.5)*S,S*.6,S*.08)}continue}
+  if(!dedans(x,y-1))bord(x,y,x+1,y);if(!dedans(x+1,y))bord(x+1,y,x+1,y+1);if(!dedans(x,y+1))bord(x+1,y+1,x,y+1);if(!dedans(x-1,y))bord(x,y+1,x,y)}
+ const terreP=new Path2D();
+ while(bords.size){let k=bords.keys().next().value,P=[];
+  while(bords.has(k)){const L=bords.get(k),[d,e]=L.pop();if(!L.length)bords.delete(k);const[a,b]=k.split(',').map(Number);
+   P.push([a,b],[(a+d)/2,(b+e)/2]);k=d+','+e}
+  P=P.map(([a,b])=>[a+(rn(Math.round(a*2),Math.round(b*2),7)-.5)*.3,b+(rn(Math.round(a*2),Math.round(b*2),8)-.5)*.3]);
+  const n=P.length,m=i=>[ox+(P[i%n][0]+P[(i+1)%n][0])/2*S,oy+(P[i%n][1]+P[(i+1)%n][1])/2*S];
+  terreP.moveTo(...m(0));for(let i=1;i<=n;i++)terreP.quadraticCurveTo(ox+P[i%n][0]*S,oy+P[i%n][1]*S,...m(i));terreP.closePath()}
+ c.save();c.lineJoin='round';
+ const horsTerre=new Path2D();horsTerre.rect(-S,-S,cw+2*S,ch+2*S);horsTerre.addPath(terreP);
+ c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.fill(terreP,'evenodd');
+ c.globalCompositeOperation='source-over';
+ c.save();const dehors=new Path2D();dehors.rect(-S,-S,cw+2*S,ch+2*S);dehors.rect(ox,oy,20*S,42*S);c.clip(dehors,'evenodd');c.fillStyle='#76ad43';c.fill(terreP,'evenodd');c.restore();
+ c.strokeStyle='#8fd0ea';c.lineWidth=S*.42;c.save();c.clip(horsTerre,'evenodd');c.stroke(terreP);c.restore();
+ c.strokeStyle='#ebcf94';c.lineWidth=S*.2;c.stroke(terreP);c.restore();
  const nn=Math.round(nuit()*10)/10;if(nn){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(14,20,62,${.55*nn})`;const T=g.getTransform(),X0=Math.round(T.a*ox+T.e),Y0=Math.round(T.d*oy+T.f),X1=Math.round(T.a*(ox+20*S)+T.e),Y1=Math.round(T.d*(oy+42*S)+T.f);
   /* hors de la carte seulement : l'intérieur est assombri avec le reste */
   c.beginPath();c.rect(0,0,cote.width,cote.height);c.rect(X0,Y0,X1-X0,Y1-Y0);c.fill('evenodd');c.restore()}
