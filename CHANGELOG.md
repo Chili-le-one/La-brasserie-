@@ -2,6 +2,11 @@
 
 Numéros : le 2e chiffre augmente pour une nouveauté, le 3e pour une correction.
 
+## 0.37.3
+- Côte en ligne continue
+- Arbres fixes, aucun coupé au bord de la mer
+- Porteur hors de la terre ramené à l’entrepôt
+
 ## 0.37.2
 - Village plus fluide : mer, montagnes et bâtiments ne sont plus recalculés à chaque image
 - Côte de l’île lissée
