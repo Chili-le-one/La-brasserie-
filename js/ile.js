@@ -52,20 +52,27 @@ for(const[k,c]of Object.entries(s.map)){const[x,y]=xy(k);
 coudre();save();
 const cote=document.createElement('canvas');let cleCote='';
 function peindreCote(){cote.width=cv.width;cote.height=cv.height;const c=cote.getContext('2d');c.setTransform(g.getTransform());const p=Math.max(3,S/3);
- for(let y=oy%p-p;y<ch;y+=p)for(let x=ox%p-p;x<cw;x+=p){const X=(x+p/2-ox)/S,Y=(y+p/2-oy)/S,dans=X>0&&X<20&&Y>0&&Y<42,r=rivage(X,Y);
-  const cx=Math.floor(X),cy=Math.floor(Y);if(dans&&(sol(cx,cy)||garde(cx,cy)))continue;
-  const mer=dans&&MOINS.has(cx+','+cy)?Math.max(r,.98):r;const i=Math.round(X*3),j=Math.round(Y*3);
-  c.fillStyle=!dans&&r<.96?'#76ad43':mer<1.02?'#ebcf94':mer<1.07?'#8fd0ea':rn(i>>1,j,5)>.94?'#58b4de':'#2f86b8';c.fillRect(x,y,p+.6,p+.6)}
+ /* côte lisse : des ronds qui se chevauchent, écume puis sable, la terre étant découpée au milieu */
+ const terreIci=(x,y)=>x>=0&&y>=0&&x<20&&y<42?sol(x,y)||garde(x,y)||river(x,y):rivage(x+.5,y+.5)<.96;
+ c.fillStyle='#2f86b8';c.fillRect(0,0,cw,ch);
+ const T0=[],bord=[];for(let y=Math.floor(-oy/S)-1;y<(ch-oy)/S+1;y++)for(let x=Math.floor(-ox/S)-1;x<(cw-ox)/S+1;x++){
+  if(!terreIci(x,y)){if(rn(x,y,5)>.86){c.fillStyle='#58b4de';c.beginPath();c.roundRect(ox+(x+.2)*S,oy+(y+.5)*S,S*.6,S*.09,S*.05);c.fill()}continue}
+  let cote_=false;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(!terreIci(x+i,y+j))cote_=true;
+  const q=[x,y,ox+(x+.5+(rn(x,y,7)-.5)*.14)*S,oy+(y+.5+(rn(x,y,8)-.5)*.14)*S,x>=0&&y>=0&&x<20&&y<42];T0.push([q,cote_]);if(cote_)bord.push(q)}
+ const rond=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+ for(const[r,col]of[[.98,'#8fd0ea'],[.84,'#ebcf94']])for(const q of bord)rond(q[2],q[3],S*r,col);
+ c.globalCompositeOperation='destination-out';for(const[q,b]of T0)if(q[4]){if(b)rond(q[2],q[3],S*.68,'#000');else{c.fillStyle='#000';c.fillRect(ox+q[0]*S-1,oy+q[1]*S-1,S+2,S+2)}}
+ c.globalCompositeOperation='source-over';for(const[q]of T0)if(!q[4])rond(q[2],q[3],S*.72,'#76ad43');
  const nn=Math.round(nuit()*10)/10;if(nn){c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(14,20,62,${.55*nn})`;const T=g.getTransform(),X0=Math.round(T.a*ox+T.e),Y0=Math.round(T.d*oy+T.f),X1=Math.round(T.a*(ox+20*S)+T.e),Y1=Math.round(T.d*(oy+42*S)+T.f);
   /* hors de la carte seulement : l'intérieur est assombri avec le reste */
-  c.beginPath();c.rect(0,0,cote.width,cote.height);c.rect(X0,Y0,X1-X0,Y1-Y0);c.fill('evenodd');c.restore()}}
+  c.beginPath();c.rect(0,0,cote.width,cote.height);c.rect(X0,Y0,X1-X0,Y1-Y0);c.fill('evenodd');c.restore()}
+ const vrai=g;g=c;peindreMontagnes(0);g=vrai}
 const routes9=roads;roads=function(list){routes9(list);decorIle()};
 function decorIle(){if(room||cw<20||ch<20)return;
- const cle=[cw,ch,S,ox,oy,cv.width,Object.keys(s.map).length,Math.round(nuit()*10)].join();if(cle!==cleCote){cleCote=cle;peindreCote()}
+ const cle=[cw,ch,S,ox,oy,cv.width,s.ile,s.z,!!IMG.montagne,Object.keys(s.map).length,Math.round(nuit()*10)].join();if(cle!==cleCote){cleCote=cle;peindreCote()}
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cote,0,0);g.restore();
  for(let t=0;t<42;t++)if(terre(10,t)&&!river(9,t))box(ox+10*S-1,oy+t*S+S*.2,2,S*.6,'#fff6dcaa');
- for(const l of[14,28])for(let t=0;t<20;t++)if(terre(t,l)&&!river(t,l))box(ox+t*S+S*.2,oy+l*S-1,S*.6,2,'#fff6dcaa');
- peindreMontagnes(0)} /* la nuit est appliquée ensuite, sur toute la carte */
+ for(const l of[14,28])for(let t=0;t<20;t++)if(terre(t,l)&&!river(t,l))box(ox+t*S+S*.2,oy+l*S-1,S*.6,2,'#fff6dcaa');} /* la nuit est appliquée ensuite, sur toute la carte */
 /* achat : toucher une parcelle voisine, puis la retoucher */
 let visee=-1,quand=0;const nomZone=z=>NOMS[z-1];
 const tapI=tap;tap=function(x,y){if(!room&&x>=0&&y>=0&&x<20&&y<42){const z=zoneDe(x,y);
